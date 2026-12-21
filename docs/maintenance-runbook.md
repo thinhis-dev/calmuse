@@ -1,0 +1,67 @@
+# Maintenance runbook
+
+Facebook changes its markup often. This is what to do when something leaks through
+(an ad, a Reels box or a hidden button shows again) or when Calmuse hides something
+it should not.
+
+All selectors live in [`src/content/selectors.ts`](../src/content/selectors.ts); English
+labels live in [`src/content/locale/en.ts`](../src/content/locale/en.ts); feed rules live
+in [`src/content/detectors.ts`](../src/content/detectors.ts). The live facts behind them,
+with dates, are in [selector-recon.md](./selector-recon.md).
+
+## 1. Reproduce
+
+1. Build and load the extension: `npm run build`, then load `dist/` unpacked in Chrome.
+2. Open the popup and turn on **Debug mode**. Hidden units get a dashed outline
+   instead of disappearing, and each decision is logged in the page console with the
+   prefix `[calmuse]`. Shelves that match no rule are logged as "unrecognized shelf".
+3. Find the leaking element. Note its `role`, `aria-label`, `href` pattern and headings.
+   Never use Facebook's generated class names (lint fails on them).
+
+Use a test account where possible. Do not post, react or change account settings
+while investigating.
+
+## 2. Capture a fixture
+
+```sh
+scripts/capture-fixture.sh <name> '<JS expression returning the element>'
+```
+
+It needs `agent-browser` with a logged-in session. The capture runs through
+[`scripts/sanitize-fixture.ts`](../scripts/sanitize-fixture.ts), which keeps only
+structure, known labels and safe URL parts. Names become `Person`, text becomes
+`Text`, images become `data:,`. Then:
+
+- read the saved file in `tests/fixtures/` and confirm no real name or message is
+  left (no test can spot a name);
+- run `npm test`: `tests/fixtures-clean.test.ts` fails on Facebook image URLs, long
+  numeric IDs, tracking-token values, scripts, class names and unknown link hosts.
+
+## 3. Fix
+
+- A static element (top bar, rails, Stories, buttons): change its entry in
+  `STATIC_HIDE_SELECTORS`.
+- A feed unit (ads, shelves): change the detector, and add the fixture to
+  `tests/detectors.test.ts` with the expected verdict, plus `tests/feed-filter.test.ts`
+  or the fake feed in `e2e/fake-facebook.ts` when the scroll behavior matters.
+- A theme surface that keeps Facebook's colors: find the variable that paints it (the
+  computed `background-color` of the element and the stylesheet rule that sets it) and
+  map it in `src/content/styles/theme.css`. `tests/theme.test.ts` checks contrast.
+- Update `docs/selector-recon.md` with the new fact and the date.
+
+## 4. Verify
+
+```sh
+npm run typecheck && npm run lint && npm test
+npm run build && npx playwright test
+```
+
+Then load the build on the live site and rerun the affected rows of
+[qa-checklist.md](./qa-checklist.md).
+
+## 5. Release
+
+1. Bump `version` in `package.json` (patch for selector fixes).
+2. `npm run build && npm run zip` writes `calmuse-<version>.zip`.
+3. Upload it in the Chrome Web Store developer dashboard and submit for review.
+4. After approval, tag the release: `git tag v<version> && git push origin v<version>`.
