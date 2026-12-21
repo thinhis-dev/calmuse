@@ -1,0 +1,226 @@
+/* The popup uses the same palette as the in-page theme and follows the system theme. */
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --surface: #fbf9f5;
+  --text: #2b2a27;
+  --text-2: #5f5a52;
+  --divider: #e2ddd3;
+  --accent: #3f6b57;
+  --on-accent: #ffffff;
+  --track: #cfc9be;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151715;
+    --surface: #1e211e;
+    --text: #e7e4dd;
+    --text-2: #aaa69d;
+    --divider: #343833;
+    --accent: #8fbba3;
+    --on-accent: #10140f;
+    --track: #4a4f49;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 340px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  padding: 14px 16px 12px;
+  display: grid;
+  gap: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+h2 {
+  display: inline;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+section,
+details {
+  display: grid;
+  gap: 6px;
+}
+
+section > h2 {
+  display: block;
+}
+
+summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+#hide-rules {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.switch.small {
+  padding: 4px 0;
+  background: none;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--track);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  background: var(--accent);
+}
+
+.switch input:checked::after {
+  transform: translateX(14px);
+  background: var(--on-accent);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.segmented label {
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: block;
+  padding: 6px 0;
+  border-radius: 8px;
+}
+
+.segmented input:checked + span {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+:focus-visible,
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#status {
+  margin: 0;
+  min-height: 1em;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+#status:empty {
+  display: none;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider);
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+a {
+  color: var(--accent);
+}

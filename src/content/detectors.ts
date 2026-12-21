@@ -1,0 +1,67 @@
+import { en, type Locale } from './locale/en.ts';
+import { FILLED_UNIT_MARK, POST_ACTIONS, REEL_LINK, SHELF_TITLE, TRACKING_LINK } from './selectors.ts';
+import { normalizeLabel } from './text.ts';
+
+export type FeedRule = 'sponsored' | 'reelsShelf' | 'peopleYouMayKnow';
+
+/** Virtualized units far from view are emptied; detectors only judge filled ones. */
+export function isFilled(unit: Element): boolean {
+  return unit.querySelector(FILLED_UNIT_MARK) !== null;
+}
+
+export function shelfTitle(unit: Element): string {
+  return normalizeLabel(unit.querySelector(SHELF_TITLE)?.textContent);
+}
+
+/**
+ * A tracking link with no `__tn__`. On ads this is the "Sponsored"/"Ad" subtitle
+ * link; every ordinary post's tracking links (author, permalink, media) carry `__tn__`.
+ */
+export function untaggedTrackingLink(unit: Element): Element | null {
+  for (const a of unit.querySelectorAll(TRACKING_LINK)) {
+    if (!/[?&]__tn__=/.test(a.getAttribute('href') ?? '')) return a;
+  }
+  return null;
+}
+
+/**
+ * Ads cannot be found by text: Facebook draws the "Sponsored" label as SVG glyphs
+ * or as shuffled letters with invisible joiners. The structural signal holds for
+ * both: the ad's subtitle link has a `__cft__` token but no `__tn__`.
+ * Evidence (2026-12-21): 17 ads and over 200 posts; see docs/selector-recon.md.
+ */
+export function isSponsoredPost(unit: Element): boolean {
+  return isPost(unit) && untaggedTrackingLink(unit) !== null;
+}
+
+/** A post or ad (it has an author), as opposed to a shelf of suggestions. */
+export function isPost(unit: Element): boolean {
+  return unit.querySelector(POST_ACTIONS) !== null;
+}
+
+export function isReelsShelf(unit: Element, locale: Locale = en): boolean {
+  if (isPost(unit)) return false;
+  return shelfTitle(unit) === locale.reels || unit.querySelectorAll(REEL_LINK).length >= 3;
+}
+
+export function isPeopleYouMayKnow(unit: Element, locale: Locale = en): boolean {
+  return !isPost(unit) && shelfTitle(unit) === locale.peopleYouMayKnow;
+}
+
+/** The rule that matches a filled unit, or null for a post to keep. */
+export function detect(unit: Element, locale: Locale = en): FeedRule | null {
+  if (isReelsShelf(unit, locale)) return 'reelsShelf';
+  if (isPeopleYouMayKnow(unit, locale)) return 'peopleYouMayKnow';
+  if (isSponsoredPost(unit)) return 'sponsored';
+  return null;
+}
+
+/**
+ * Changes when Facebook reuses a unit node for different content, so a cached
+ * verdict is only trusted while the unit still shows the same thing.
+ */
+export function unitSignature(unit: Element): string {
+  const heading = unit.querySelector(FILLED_UNIT_MARK)?.textContent ?? '';
+  const tracking = unit.querySelectorAll(TRACKING_LINK);
+  return `${heading}\u0000${tracking.length}\u0000${untaggedTrackingLink(unit)?.getAttribute('href') ?? ''}`;
+}

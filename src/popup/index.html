@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calmuse</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="/icons/icon-32.png" width="24" height="24" alt="" />
+        <h1>Calmuse</h1>
+      </header>
+
+      <section aria-labelledby="theme-label">
+        <h2 id="theme-label">Theme</h2>
+        <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+          <label><input type="radio" name="theme" value="auto" /><span>Auto</span></label>
+          <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="view-label">
+        <h2 id="view-label">Reading</h2>
+        <label class="switch"><span>Reading mode</span><input type="checkbox" role="switch" data-key="readingMode" /></label>
+      </section>
+
+      <section aria-labelledby="feed-label">
+        <h2 id="feed-label">Feed</h2>
+        <label class="switch"><span>Open Home on the Friends feed</span><input type="checkbox" role="switch" data-key="friendsFeed" /></label>
+        <label class="switch"><span>Block Reels, Marketplace, Gaming and Watch</span><input type="checkbox" role="switch" data-key="blockPages" /></label>
+        <label class="switch"><span>Open Messenger as a full page</span><input type="checkbox" role="switch" data-key="messengerFullPage" /></label>
+      </section>
+
+      <details>
+        <summary><h2>Hide</h2></summary>
+        <div id="hide-rules"></div>
+      </details>
+
+      <section aria-labelledby="account-label">
+        <h2 id="account-label">Account</h2>
+        <div class="actions">
+          <button type="button" id="open-settings">Facebook settings</button>
+          <button type="button" id="log-out">Log out</button>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer>
+        <label class="switch small"><span>Debug mode</span><input type="checkbox" role="switch" data-key="debug" /></label>
+        <span class="meta"><span id="version"></span> · <a id="privacy" href="https://github.com/thinhis-dev/calmuse/blob/main/docs/privacy-policy.md" target="_blank" rel="noopener">Privacy</a></span>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

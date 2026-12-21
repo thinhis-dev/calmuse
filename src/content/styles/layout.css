@@ -1,0 +1,9 @@
+/*
+ * Layout fixes for what the hide rules leave behind. Stable hooks only (role and
+ * aria-label); see docs/selector-recon.md.
+ */
+
+/* Search bar: with the logo gone, a softer, wider input. Facebook's search behavior is unchanged. */
+html:not([data-cm-show-logo]) [role="banner"] input[role="combobox"][aria-label="Search Facebook"] {
+  border-radius: 10px !important;
+}

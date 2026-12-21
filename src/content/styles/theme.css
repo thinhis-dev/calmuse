@@ -1,0 +1,92 @@
+/*
+ * Calmuse palettes. Facebook draws its colors from CSS custom properties, set on
+ * :root and again on about 30 nested `.__fb-light-mode` / `.__fb-dark-mode`
+ * elements. Calmuse overrides those properties (never Facebook's classes) with
+ * !important, so it wins over Facebook's own light and dark mode alike.
+ *
+ * Tokens: --cm-* below. Text contrast is checked (>= 4.5:1) by tests/theme.test.ts.
+ * The content script sets data-cm-theme ("light" or "dark", with "auto" resolved)
+ * synchronously at document_start, before the first paint.
+ */
+
+:root {
+  --cm-wash: #f3f0ea;
+  --cm-surface: #fbf9f5;
+  --cm-raised: #ffffff;
+  --cm-text: #2b2a27;
+  --cm-text-secondary: #5f5a52;
+  --cm-placeholder: #6e695f;
+  --cm-divider: #e2ddd3;
+  --cm-comment: #efebe3;
+  --cm-input: #f0ece5;
+  --cm-button: #e7e2d9;
+  --cm-selected: #e1ebe4;
+  --cm-overlay: rgba(243, 240, 234, 0.8);
+  --cm-accent: #3f6b57;
+  --cm-on-accent: #ffffff;
+  --cm-link: #35624d;
+  --cm-icon: #4a4640;
+  --cm-icon-secondary: #6b665d;
+  --cm-hover: rgba(43, 42, 39, 0.06);
+}
+
+:root[data-cm-theme="dark"] {
+  --cm-wash: #151715;
+  --cm-surface: #1e211e;
+  --cm-raised: #262a26;
+  --cm-text: #e7e4dd;
+  --cm-text-secondary: #aaa69d;
+  --cm-placeholder: #9a968d;
+  --cm-divider: #343833;
+  --cm-comment: #2a2e2a;
+  --cm-input: #262a26;
+  --cm-button: #30352f;
+  --cm-selected: #2a3830;
+  --cm-overlay: rgba(21, 23, 21, 0.8);
+  --cm-accent: #8fbba3;
+  --cm-on-accent: #10140f;
+  --cm-link: #9cc6af;
+  --cm-icon: #dcd8d0;
+  --cm-icon-secondary: #a7a39a;
+  --cm-hover: rgba(231, 228, 221, 0.08);
+}
+
+:root,
+:root .__fb-light-mode,
+:root .__fb-dark-mode {
+  --web-wash: var(--cm-wash) !important;
+  --surface-background: var(--cm-surface) !important;
+  --card-background: var(--cm-surface) !important;
+  --nav-bar-background: var(--cm-surface) !important;
+  --popover-background: var(--cm-raised) !important;
+  --comment-background: var(--cm-comment) !important;
+  --input-background: var(--cm-input) !important;
+  --text-input-bar-background: var(--cm-input) !important;
+  --secondary-button-background: var(--cm-button) !important;
+  --hosted-view-selected-state: var(--cm-selected) !important;
+  --overlay-alpha-80: var(--cm-overlay) !important;
+  --primary-deemphasized-button-background: var(--cm-selected) !important;
+  --primary-deemphasized-button-text: var(--cm-link) !important;
+  --primary-text: var(--cm-text) !important;
+  --secondary-text: var(--cm-text-secondary) !important;
+  --placeholder-text: var(--cm-placeholder) !important;
+  --divider: var(--cm-divider) !important;
+  --media-inner-border: var(--cm-divider) !important;
+  --wash: var(--cm-comment) !important;
+  --accent: var(--cm-accent) !important;
+  --primary-button-background: var(--cm-accent) !important;
+  --primary-button-text: var(--cm-on-accent) !important;
+  --blue-link: var(--cm-link) !important;
+  --primary-icon: var(--cm-icon) !important;
+  --secondary-icon: var(--cm-icon-secondary) !important;
+  --hover-overlay: var(--cm-hover) !important;
+}
+
+:root {
+  color-scheme: light;
+  background-color: var(--cm-wash);
+}
+
+:root[data-cm-theme="dark"] {
+  color-scheme: dark;
+}

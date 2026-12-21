@@ -1,0 +1,19 @@
+/*
+ * Reading mode (html[data-cm-reading]): one calm centered column with larger type.
+ * The engagement elements it hides are generated from READING_HIDE_SELECTORS in
+ * selectors.ts; this file only holds layout and typography.
+ */
+
+html[data-cm-reading] [role="main"] {
+  max-width: 640px !important;
+  margin-inline: auto !important;
+}
+
+html[data-cm-reading] [data-focus="feed_story"] {
+  margin-block-end: 20px;
+}
+
+html[data-cm-reading] [data-focus="feed_story"] [data-ad-rendering-role="story_message"] :is(span, div)[dir="auto"] {
+  font-size: 1.0625rem !important;
+  line-height: 1.65 !important;
+}
