@@ -1,0 +1,113 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { applySettings, ATTR_HIDDEN, showAttribute } from '../src/content/apply-settings.ts';
+import { generateHideCss } from '../src/content/hide-css.ts';
+import { DEFAULT_SETTINGS, HIDE_RULES, type HideRule, type Settings } from '../src/shared/settings.ts';
+import { buildContentCss } from '../scripts/content-css.ts';
+import { mountPage } from './helpers/fixtures.ts';
+
+/** True when the element or any ancestor is display: none (computed display is not inherited). */
+const hidden = (el: Element | null) => {
+  expect(el, 'element exists in the fixture').not.toBeNull();
+  for (let e: Element | null = el; e; e = e.parentElement) if (getComputedStyle(e).display === 'none') return true;
+  return false;
+};
+const $ = (s: string) => document.querySelector(s);
+
+/** One element per rule, found in the live fixtures. */
+const TARGETS: Partial<Record<HideRule, () => Element | null>> = {
+  leftRail: () => $('[role="navigation"][aria-label="Shortcuts"]'),
+  navTabs: () => $('[role="banner"] a[aria-label="Reels"]'),
+  appMenu: () => $('[aria-label="Facebook menu"]'),
+  notifications: () => $('[aria-label="Notifications"]'),
+  accountMenu: () => $('[aria-label="Account, your profile"]'),
+  logo: () => $('[role="banner"] a[aria-label="Facebook"]'),
+  composer: () => $('[aria-label="Photo/video"]'),
+  stories: () => $('[role="region"][aria-label="Stories"]'),
+  shareButton: () => $('[aria-label^="Share "][aria-label*="post"]'),
+  sponsored: () => $('[aria-label$="sponsored content"]'),
+};
+
+function setup(settings: Settings = structuredClone(DEFAULT_SETTINGS) as Settings) {
+  mountPage(['post-friend', 'post-group']);
+  const style = document.createElement('style');
+  style.textContent = buildContentCss();
+  document.head.replaceChildren(style);
+  applySettings(settings, false);
+}
+
+describe('generated hide CSS', () => {
+  it('guards every static rule with its opt-out attribute', () => {
+    const css = generateHideCss();
+    for (const rule of Object.keys(TARGETS) as HideRule[]) expect(css).toContain(`html:not([${showAttribute(rule)}])`);
+  });
+
+  it('uses no generated Facebook class names', () => {
+    expect(buildContentCss()).not.toMatch(/\.x[0-9a-z]{5,8}\b/);
+  });
+});
+
+describe('hide rules on live fixtures', () => {
+  beforeEach(() => setup());
+
+  for (const [rule, target] of Object.entries(TARGETS) as [HideRule, () => Element | null][]) {
+    it(`${rule} is hidden by default`, () => {
+      expect(hidden(target())).toBe(true);
+    });
+
+    it(`${rule} comes back when switched off, with no reload`, () => {
+      applySettings({ ...DEFAULT_SETTINGS, hide: { ...DEFAULT_SETTINGS.hide, [rule]: false } }, false);
+      expect(hidden(target())).toBe(false);
+    });
+  }
+
+  it('keeps Home and Messenger in the top bar', () => {
+    expect(hidden($('[role="banner"] a[aria-label="Home"]'))).toBe(false);
+    expect(hidden($('[role="button"][aria-label="Messenger"]'))).toBe(false);
+    expect(hidden($('input[aria-label="Search Facebook"]'))).toBe(false);
+  });
+
+  it('hides all four section tabs but not Home', () => {
+    for (const label of ['Reels', 'Marketplace', 'Groups', 'Gaming']) {
+      expect(hidden($(`[role="banner"] a[aria-label="${label}"]`)), label).toBe(true);
+    }
+  });
+
+  it('never hides the feed or post content along with the composer', () => {
+    expect(hidden($('[role="main"]'))).toBe(false);
+    expect(hidden($('.feed-list'))).toBe(false);
+    for (const h4 of document.querySelectorAll('[role="main"] h4')) expect(hidden(h4)).toBe(false);
+  });
+
+  it('hides units the feed filter marked, and only outlines them in debug mode', () => {
+    const unit = $('.feed-list > *')!;
+    unit.setAttribute(ATTR_HIDDEN, 'sponsored');
+    expect(hidden(unit)).toBe(true);
+    applySettings({ ...DEFAULT_SETTINGS, debug: true }, false);
+    expect(hidden(unit)).toBe(false);
+  });
+});
+
+describe('reading mode', () => {
+  beforeEach(() => setup());
+
+  it('hides counts, the reaction summary and the right column only when on', () => {
+    const count = $('[role="main"] [aria-label^="Comment on "] span[dir="auto"]');
+    const summary = $('[role="toolbar"][aria-label="See who reacted to this"]');
+    const rail = $('[role="complementary"]');
+    expect([hidden(count), hidden(summary), hidden(rail)]).toEqual([false, false, false]);
+    applySettings({ ...DEFAULT_SETTINGS, readingMode: true }, false);
+    expect([hidden(count), hidden(summary), hidden(rail)]).toEqual([true, true, true]);
+  });
+
+  it('keeps the Like and Comment buttons usable', () => {
+    applySettings({ ...DEFAULT_SETTINGS, readingMode: true }, false);
+    expect(hidden($('[role="main"] [aria-label^="React with Like"]'))).toBe(false);
+    expect(hidden($('[role="main"] [aria-label^="Comment on "]'))).toBe(false);
+  });
+});
+
+describe('every rule has a switch', () => {
+  it('maps all 13 settings keys to attributes', () => {
+    expect(new Set(HIDE_RULES.map(showAttribute)).size).toBe(13);
+  });
+});

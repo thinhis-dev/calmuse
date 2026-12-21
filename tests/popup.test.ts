@@ -1,0 +1,117 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { HIDE_LABELS, initPopup, patchFor, renderHideRules, writeForm } from '../src/popup/popup.ts';
+import { DEFAULT_SETTINGS, HIDE_RULES, STORAGE_KEY, type Settings } from '../src/shared/settings.ts';
+import { installFakeChrome } from './helpers/fake-chrome.ts';
+
+const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/popup/index.html'), 'utf8');
+
+function mountPopup() {
+  document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
+}
+
+const input = (sel: string) => document.querySelector<HTMLInputElement>(sel)!;
+
+describe('popup form', () => {
+  beforeEach(() => {
+    mountPopup();
+    renderHideRules(document.getElementById('hide-rules')!);
+  });
+
+  it('has a labelled switch for every hide rule', () => {
+    const switches = document.querySelectorAll<HTMLInputElement>('input[data-hide]');
+    expect(switches).toHaveLength(HIDE_RULES.length);
+    for (const s of switches) {
+      expect(s.closest('label')?.textContent).toBe(HIDE_LABELS[s.dataset.hide as keyof typeof HIDE_LABELS]);
+      expect(s.getAttribute('role')).toBe('switch');
+    }
+  });
+
+  it('every control is labelled for screen readers', () => {
+    for (const el of document.querySelectorAll('input')) expect(el.closest('label')?.textContent?.trim()).toBeTruthy();
+    for (const b of document.querySelectorAll('button')) expect(b.textContent?.trim()).toBeTruthy();
+  });
+
+  it('writes settings into the form', () => {
+    const s = structuredClone(DEFAULT_SETTINGS) as Settings;
+    s.theme = 'dark';
+    s.readingMode = true;
+    s.hide.stories = false;
+    writeForm(document, s);
+    expect(input('input[name="theme"][value="dark"]').checked).toBe(true);
+    expect(input('input[name="theme"][value="auto"]').checked).toBe(false);
+    expect(input('[data-key="readingMode"]').checked).toBe(true);
+    expect(input('[data-key="friendsFeed"]').checked).toBe(true);
+    expect(input('[data-hide="stories"]').checked).toBe(false);
+    expect(input('[data-hide="logo"]').checked).toBe(true);
+  });
+
+  it('turns each control into a settings patch', () => {
+    const light = input('input[name="theme"][value="light"]');
+    light.checked = true;
+    expect(patchFor(light)).toEqual({ theme: 'light' });
+    const reading = input('[data-key="readingMode"]');
+    reading.checked = true;
+    expect(patchFor(reading)).toEqual({ readingMode: true });
+    const stories = input('[data-hide="stories"]');
+    stories.checked = false;
+    expect(patchFor(stories)).toEqual({ hide: { stories: false } });
+  });
+});
+
+describe('initPopup', () => {
+  let fake: ReturnType<typeof installFakeChrome>;
+
+  beforeEach(() => {
+    mountPopup();
+    fake = installFakeChrome({ [STORAGE_KEY]: { theme: 'light' } });
+    Object.assign(globalThis.chrome, {
+      runtime: { getManifest: () => ({ version: '1.2.3' }) },
+      tabs: { query: vi.fn(async () => []), create: vi.fn(async () => ({})), update: vi.fn() },
+    });
+  });
+
+  it('loads settings, saves a change and follows changes made elsewhere', async () => {
+    await initPopup();
+    expect(document.getElementById('version')!.textContent).toBe('v1.2.3');
+    expect(input('input[name="theme"][value="light"]').checked).toBe(true);
+
+    const stories = input('[data-hide="stories"]');
+    stories.checked = false;
+    stories.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(() => expect((fake.data[STORAGE_KEY] as Settings).hide.stories).toBe(false));
+    expect((fake.data[STORAGE_KEY] as Settings).theme).toBe('light');
+
+    await chrome.storage.sync.set({ [STORAGE_KEY]: { ...(fake.data[STORAGE_KEY] as Settings), readingMode: true } });
+    expect(input('[data-key="readingMode"]').checked).toBe(true);
+  });
+
+  it('opens Facebook settings in a new tab when the active tab is not Facebook', async () => {
+    const close = vi.spyOn(window, 'close').mockImplementation(() => {});
+    await initPopup();
+    document.getElementById('open-settings')!.click();
+    await vi.waitFor(() => expect(chrome.tabs.create).toHaveBeenCalledWith({ url: 'https://www.facebook.com/settings' }));
+    close.mockRestore();
+  });
+
+  it('opens Facebook settings in the active Facebook tab, keeping its host', async () => {
+    const close = vi.spyOn(window, 'close').mockImplementation(() => {});
+    (chrome.tabs.query as ReturnType<typeof vi.fn>).mockResolvedValue([{ id: 7, url: 'https://web.facebook.com/?filter=friends&sk=h_chr' }]);
+    await initPopup();
+    document.getElementById('open-settings')!.click();
+    await vi.waitFor(() => expect(chrome.tabs.update).toHaveBeenCalledWith(7, { url: 'https://web.facebook.com/settings' }));
+    close.mockRestore();
+  });
+
+  it('logs out through the active Facebook tab and reports a failure from it', async () => {
+    (chrome.tabs.query as ReturnType<typeof vi.fn>).mockResolvedValue([{ id: 7, url: 'https://web.facebook.com/' }]);
+    const sendMessage = vi.fn(async () => ({ ok: false, reason: 'The "Log out" item was not found.' }));
+    Object.assign(chrome.tabs, { sendMessage });
+    await initPopup();
+    document.getElementById('log-out')!.click();
+    await vi.waitFor(() => expect(document.getElementById('status')!.textContent).toBe('The "Log out" item was not found.'));
+    expect(sendMessage).toHaveBeenCalledWith(7, { type: 'logout' });
+  });
+});
