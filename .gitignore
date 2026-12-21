@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.zip
+.env*
+coverage/
+test-results/
+playwright-report/
+src/content/styles/*.generated.css

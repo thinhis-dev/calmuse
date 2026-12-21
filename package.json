@@ -1,0 +1,29 @@
+{
+  "name": "calmuse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A calm, reading-first Friends feed for Facebook.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch-path=src --watch-path=public scripts/build.ts --mode development",
+    "build": "node scripts/build.ts",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "zip": "node scripts/zip.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/chrome": "^0.3.10",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "fflate": "^0.8.4",
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
