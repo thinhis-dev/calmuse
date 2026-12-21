@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+  <rect width="440" height="280" fill="#f3f0ea"/>
+  <g transform="translate(40 76) scale(1)">
+    <rect width="128" height="128" rx="28" fill="#3f6b57"/>
+    <circle cx="64" cy="54" r="22" fill="#f3f0ea"/>
+    <path d="M22 84c14-9 28-9 42 0s28 9 42 0" fill="none" stroke="#f3f0ea" stroke-width="9" stroke-linecap="round"/>
+    <path d="M34 102c10-6 20-6 30 0s20 6 30 0" fill="none" stroke="#cfe0d5" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <text x="196" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" font-weight="700" fill="#2b2a27">Calmuse</text>
+  <text x="198" y="166" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#5f5a52">A calm, reading-first</text>
+  <text x="198" y="190" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#5f5a52">Friends feed</text>
+</svg>
