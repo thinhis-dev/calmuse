@@ -94,6 +94,11 @@ All controls carry English `aria-label`s:
   holding `[role="region"][aria-label="stories in feed"]`.
 - Comments under a post (seen on Facebook's own Home) are the block right after the row of buttons. It holds the
   `role="article"` previews, "View more comments" (a button with no label) and the comment box.
+- On live videos the block after the buttons is split into siblings: an empty 1 px divider, the comment box, then
+  the comments with "Pinned comment".
+- Messenger (`/messages/`) uses its own color variables: `--messenger-card-background`, `--mwp-header-background-color`,
+  `--mwp-message-row-background` and `--chat-incoming-` / `--chat-outgoing-message-bubble-background-color`. Its search box
+  is collapsed to an icon. It can cover the page with a PIN prompt; never answer it during QA.
 - After the reader reacts, the Like button's label changes from "React with Like" to "Remove Love …".
 - In group posts the author's name is a `span` inside the link with its own font size, in a flex row with the time.
 - `--font-family-default` on the root holds the font Facebook uses on this system.

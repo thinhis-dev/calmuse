@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Version 1.0.0 is live since 2026-12-22; the text below is for 1.1.2: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
+Version 1.0.0 is live since 2026-12-22; the text below is for 1.1.3: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
 
 Extension ID: `elmgkffgjkeamalglpchfejffhplilnf`
 

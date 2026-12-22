@@ -43,6 +43,14 @@ each decision to the console with the prefix `[calmuse]`.
 
 ## Results
 
+### 2026-12-22, build 1.1.3 (Chromium via agent-browser, English)
+
+| Check | Result |
+|---|---|
+| Messenger page in light and dark, and its PIN prompt in dark | Pass, no grey, white or blue surfaces left. No conversation was opened, so chat bubbles are not checked live |
+| Live post with a pinned comment | Pass, hidden each of the 8 times it was checked |
+| Search icon in the top bar without the logo | Pass, no gap |
+
 ### 2026-12-22, build 1.1.2 (Chromium via agent-browser, English, dark)
 
 Checked on Facebook's own Home as well as the chronological feeds, read only.
