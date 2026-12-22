@@ -10,7 +10,8 @@
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "zip": "node scripts/zip.ts"
+    "zip": "node scripts/zip.ts",
+    "store": "node scripts/web-store.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

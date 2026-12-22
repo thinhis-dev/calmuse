@@ -67,8 +67,27 @@ Then load the build on the live site and rerun the affected rows of
 
 1. Bump `version` in `package.json` (patch for selector fixes).
 2. `npm run build && npm run zip` writes `calmuse-<version>.zip`.
-3. Upload it to the existing [Calmuse item](https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf)
-   (ID `elmgkffgjkeamalglpchfejffhplilnf`) in the
-   [developer dashboard](https://chrome.google.com/webstore/devconsole) and submit for
-   review. If the listing text changes, update [store/listing.md](../store/listing.md) too.
+3. Send it to the existing [Calmuse item](https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf):
+   - `npm run store -- status` shows what is live and what is waiting for review.
+   - `npm run store -- cancel` withdraws a version still waiting for review.
+   - `npm run store -- upload` sends `calmuse-<version>.zip` as a draft.
+   - `npm run store -- submit` sends the draft for review; it goes live once approved.
+
+   The API cannot change the description, screenshots or privacy answers. Edit those in the
+   [developer dashboard](https://chrome.google.com/webstore/devconsole), and keep
+   [store/listing.md](../store/listing.md) in step.
 4. After approval, tag the release: `git tag v<version> && git push origin v<version>`.
+
+### Store access (once per computer)
+
+The commands use a Google service account. Steps follow
+[Google's guide](https://developer.chrome.com/docs/webstore/service-accounts):
+
+1. In the [Google Cloud Console](https://console.cloud.google.com), create a project and enable the **Chrome Web Store API**.
+2. Create a service account with no roles, then add a **JSON key** to it.
+3. In the developer dashboard, under **Publisher > Settings > Service account**, add the service account's email.
+4. Save the key as `~/.config/calmuse/store-key.json`, and the publisher ID (dashboard, **Publisher > Settings**) as
+   plain text in `~/.config/calmuse/publisher-id`. Run `chmod 600 ~/.config/calmuse/*`.
+
+The key can publish to every extension of the publisher. Never commit or share it. If it leaks, delete it in the
+Google Cloud Console and create a new one.
