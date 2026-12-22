@@ -63,5 +63,6 @@ export function detect(unit: Element, locale: Locale = en): FeedRule | null {
 export function unitSignature(unit: Element): string {
   const heading = unit.querySelector(FILLED_UNIT_MARK)?.textContent ?? '';
   const tracking = unit.querySelectorAll(TRACKING_LINK);
-  return `${heading}\u0000${tracking.length}\u0000${untaggedTrackingLink(unit)?.getAttribute('href') ?? ''}`;
+  // Every fact detect() uses belongs here: a unit judged while still loading must be judged again.
+  return `${heading}\u0000${isPost(unit)}\u0000${unit.querySelectorAll(REEL_LINK).length}\u0000${tracking.length}\u0000${untaggedTrackingLink(unit)?.getAttribute('href') ?? ''}`;
 }

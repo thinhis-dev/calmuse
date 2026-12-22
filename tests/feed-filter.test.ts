@@ -48,6 +48,18 @@ describe('FeedFilter', () => {
     expect(hiddenNames()).toHaveLength(4);
   });
 
+  it('hides an ad that was first judged before all of it had loaded', () => {
+    const filter = new FeedFilter(settings());
+    const actions = unit('ad-in-feed').querySelector('[aria-label^="Actions for this post by "]')!;
+    const place = actions.parentElement!;
+    actions.remove();
+    filter.scan();
+    expect(unit('ad-in-feed').hasAttribute(ATTR_HIDDEN)).toBe(false);
+    place.append(actions);
+    filter.scan();
+    expect(unit('ad-in-feed').getAttribute(ATTR_HIDDEN)).toBe('sponsored');
+  });
+
   it('judges a unit again when Facebook reuses its node for other content', () => {
     const filter = new FeedFilter(settings());
     filter.scan();
