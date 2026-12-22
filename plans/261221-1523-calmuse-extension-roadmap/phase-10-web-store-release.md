@@ -43,10 +43,11 @@ maintenance loop for when Facebook changes its markup.
 ## Todo
 
 - [x] Icons and store graphics (a feed screenshot still needs a test account)
-- [x] README, privacy policy (hosted) and maintenance runbook (the policy URL works once the repository is pushed and public)
+- [x] README, privacy policy (hosted) and maintenance runbook (the policy URL is live)
 - [x] Release zip, with a smoke test
-- [ ] Developer account and submission (user action)
-- [ ] Tag the release
+- [x] Developer account and submission (user action). Version 1.0.0 went live on 2026-12-22: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
+- [ ] Tag the release (`v1.0.0`)
+- [ ] Run the live QA checklist on the installed store build
 
 ## Success criteria
 

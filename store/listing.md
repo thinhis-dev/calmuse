@@ -1,6 +1,11 @@
 # Chrome Web Store listing
 
-Text to paste into the developer dashboard. Before submitting, reread the current
+Live since 2026-12-22 (version 1.0.0): <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
+
+Extension ID: `elmgkffgjkeamalglpchfejffhplilnf`
+
+This file is the source for the text in the developer dashboard; change both together.
+Before submitting an update, reread the current
 [branding guidelines](https://developer.chrome.com/docs/webstore/branding) and
 [program policies](https://developer.chrome.com/docs/webstore/program-policies): the
 name must not contain "Facebook", and "for Facebook" may only describe what the
@@ -10,13 +15,14 @@ extension works with.
 
 **Name:** Calmuse
 
-**Summary** (132 characters max):
+**Summary** (132 characters max; the store takes it from `description` in `package.json`,
+so changing it needs a new version):
 
-> A calm, reading-first Friends feed for Facebook. Hides ads, Reels and clutter, with light, dark and reading modes.
+> A calm, reading-first Friends feed for Facebook.
 
-**Category:** Productivity (alternative: Social & Communication)
+**Category:** Workflow & Planning (under Productivity)
 
-**Language:** English
+**Language:** English (United States)
 
 **Description:**
 
@@ -72,4 +78,4 @@ Check none of the boxes, and certify the three disclosures.
 
 **Privacy policy URL:**
 <https://github.com/thinhis-dev/calmuse/blob/main/docs/privacy-policy.md>
-(this works once the repository is pushed and public).
+(the repository must stay public and keep this path, or the link breaks).

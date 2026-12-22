@@ -63,5 +63,8 @@ Then load the build on the live site and rerun the affected rows of
 
 1. Bump `version` in `package.json` (patch for selector fixes).
 2. `npm run build && npm run zip` writes `calmuse-<version>.zip`.
-3. Upload it in the Chrome Web Store developer dashboard and submit for review.
+3. Upload it to the existing [Calmuse item](https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf)
+   (ID `elmgkffgjkeamalglpchfejffhplilnf`) in the
+   [developer dashboard](https://chrome.google.com/webstore/devconsole) and submit for
+   review. If the listing text changes, update [store/listing.md](../store/listing.md) too.
 4. After approval, tag the release: `git tag v<version> && git push origin v<version>`.

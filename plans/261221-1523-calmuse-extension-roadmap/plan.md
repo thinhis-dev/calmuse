@@ -69,7 +69,7 @@ Key design rules (each one comes from the contract):
 | 7 | [Reading mode](./phase-07-reading-mode.md) | P2 | 0.5d | 3, 6 | Done |
 | 8 | [Popup and settings](./phase-08-popup-settings.md) | P1 | 1d | 1, 3–7 | Done |
 | 9 | [Testing and QA](./phase-09-testing-qa.md) | P1 | 1d | 3–8 | Done |
-| 10 | [Web Store release](./phase-10-web-store-release.md) | P1 | 0.5d + review wait | 9 | In progress: submission is a user action |
+| 10 | [Web Store release](./phase-10-web-store-release.md) | P1 | 0.5d + review wait | 9 | In progress: published 2026-12-22; release tag and store-build QA left |
 
 Phases 4, 5 and 6 only depend on 2 and 3. They touch separate files and can be
 built in any order.
@@ -78,7 +78,7 @@ built in any order.
 
 1. **M1, usable for yourself (phases 1–5):** you can load it unpacked and get a clean Friends feed with no ads, Reels or suggestions.
 2. **M2, feature complete (phases 6–8):** themes, reading mode and the popup work.
-3. **M3, shipped (phases 9–10):** it passes QA and is published on the Chrome Web Store.
+3. **M3, shipped (phases 9–10):** it passes QA and is published on the Chrome Web Store. [Published 2026-12-22](https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf).
 4. **After launch:** a maintenance loop for selector breakage (see phase 10), then more languages (Vietnamese first).
 
 ## Success Criteria
@@ -129,4 +129,4 @@ These match the brainstorm contract's acceptance criteria.
 - Log out and the Facebook settings link were not clicked live (unit-tested only). Check them with a test account.
 - Calmuse's theme versus Facebook's own dark-mode setting: needs the user to switch their account to dark once.
 - Store listing: a screenshot of the cleaned-up feed needs a test account with no real people.
-- Developer account, submission and the `v1.0.0` tag are user actions (phase 10).
+- The `v1.0.0` tag and a live QA pass on the installed store build are still open (phase 10).

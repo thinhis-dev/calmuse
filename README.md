@@ -26,9 +26,9 @@ Calmuse is not affiliated with Meta.
 
 ## Install
 
-From the Chrome Web Store: not published yet.
+**[Get Calmuse from the Chrome Web Store](https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf)**
 
-From source:
+Or build it from source:
 
 ```sh
 npm install
@@ -66,3 +66,4 @@ Docs:
 - [Selector recon](docs/selector-recon.md): what Facebook's markup looks like, with dates.
 - [Maintenance runbook](docs/maintenance-runbook.md): what to do when something leaks through.
 - [QA checklist](docs/qa-checklist.md): the live check before each release.
+- [Store listing](store/listing.md): the Chrome Web Store text and graphics.
