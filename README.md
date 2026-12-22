@@ -1,22 +1,27 @@
 # Calmuse
 
-A Chrome extension that turns Facebook into a calm, reading-first Friends feed.
+A Chrome extension that turns Facebook's feed into a calm page you read like a book.
 
-- **Friends first.** Home opens Facebook's chronological Friends feed. Facebook's own
-  feed tabs (All, Favourites, Friends, Groups, Pages) stay, and Calmuse remembers the
-  last one you picked.
-- **Less noise.** Hides the left sidebar, the Reels/Marketplace/Groups/Gaming tabs,
-  the app menu, notifications, the account menu, the logo, the "What's on your mind"
-  box, Stories, the new message button and Share buttons. Each can be turned back on.
+- **A page, not a feed.** Posts sit on one centered page with book type and thin
+  dividers. Facebook's logo, top bar, cards, profile pictures and counts are gone.
+- **Aa reading controls.** Choose the font, text size, line spacing, line width and
+  theme. Five book fonts are included, all with Vietnamese letters, or use any font
+  installed on your computer.
+- **Warm in light and dark.** Cream paper by day, dark brown with soft tan text at night.
+- **A small menu.** All, Friends, Favourites, Groups, Pages, Saved and Messenger, plus a
+  refresh button. Press J or K to jump between posts.
+- **You choose Home.** It opens the All feed, newest first. The popup can switch it to
+  another feed, the last one you used, or Facebook's own Home.
 - **No ads or suggestions in the feed.** Sponsored posts, right-column ads, Reels boxes
-  and "People you may know" are hidden.
+  and "People you may know" are hidden, along with Stories, the post box and Share buttons.
 - **Blocked sections.** Reels, Marketplace, Gaming and Watch show a quiet screen with
   "Back to feed" and "Continue anyway".
-- **Messenger as a page.** The Messenger button opens `/messages/` instead of the chat popup.
-- **Themes.** Light, dark, or follow the system.
-- **Reading mode.** One narrow centered column, larger text, no counts or comment previews.
-- **Popup.** Every switch applies at once, without reloading. Also links to
-  Facebook's settings and a Log out button (the account menu is hidden).
+- **Popup.** Every switch applies at once, without reloading. The reading page can be
+  turned off there. It also links to Facebook's settings and has a Log out button (the
+  account menu is hidden).
+
+The reading page applies to Home feeds. Other Facebook pages get the warm colors and a
+reduced top bar.
 
 Calmuse works with Facebook's English interface. It collects nothing and sends
 nothing: see the [privacy policy](docs/privacy-policy.md). It needs only the `storage`
@@ -56,7 +61,9 @@ Layout:
 
 - `src/content/`: the content script. `early.ts` is the entry; it runs at
   `document_start` so nothing flashes. `selectors.ts` holds every Facebook selector.
+  `shell.ts` is the menu and Aa panel; `styles/reading.css` is the page.
 - `src/popup/`: the settings popup.
+- `public/fonts/`: the bundled fonts and their licenses (SIL Open Font License).
 - `src/shared/`: settings and URL helpers used by both.
 - `scripts/`: build, zip, fixture capture and sanitizing, icon rendering.
 - `tests/fixtures/`: sanitized Facebook markup captured from the live site.

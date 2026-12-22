@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Calmuse reading mockup</title>
+<meta name="claude:search" content="Interactive mockup of the Calmuse reading layout: a warm, paper-like page of posts in the center, a menu on the left and an Aa reading panel on the right. Try fonts, text size, line spacing, page width and light or dark warm themes. Similar to an e-reader display settings screen.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Literata:wght@400..700&family=Lora:wght@400..700&family=Merriweather:wght@400..700&family=Source+Serif+4:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--wash:light-dark(#efe4cf,#17120d);--page:light-dark(#f8f0df,#1f1811);--ink:light-dark(#3a2e21,#e3d2b6);--sec:light-dark(#6b5a45,#ab9779);--line:light-dark(#dccdb1,#3a2e21);--acc:light-dark(#8a4f1d,#dba262);--on:light-dark(#fffaf0,#1f1811);--font:Literata;--size:20px;--lead:1.65;--measure:34em}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-look=light]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.side{position:fixed;z-index:2;top:20px;left:24px;width:min(210px,18vw)}
+.side input{width:100%;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--page)}
+::placeholder{color:var(--sec);opacity:1}
+.round{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--page);display:grid;place-items:center}
+#menu{margin-top:14px}
+nav{margin:14px 0 0 23px;border-left:1px solid var(--line)}
+nav[hidden]{display:none}
+nav button{display:block;width:100%;min-height:44px;text-align:left;padding:0 0 0 18px;color:var(--sec)}
+nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--acc);font-weight:600;box-shadow:inset 2px 0 var(--acc)}
+#aa{position:fixed;z-index:4;top:20px;right:24px;font:600 19px Literata,Georgia,serif}
+#panel{position:fixed;z-index:3;top:80px;right:24px;width:264px;padding:18px;background:var(--page);border:1px solid var(--line);border-radius:12px;display:grid;gap:14px}
+#panel[hidden],#panel [hidden]{display:none}
+#panel label,#panel legend{display:block;font-size:14px;color:var(--sec);padding:0}
+#panel select,#panel input:not([type=range]){width:100%;height:44px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--wash);font-size:16px}
+#panel input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--acc)}
+output{float:right;color:var(--ink)}
+fieldset{border:0;margin:0;padding:0}
+.seg{display:flex;margin-top:4px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;height:44px}
+.seg [aria-pressed=true]{background:var(--acc);color:var(--on)}
+main{width:max(48vw,560px);margin:0 auto;min-height:100vh;background:var(--page);padding:44px clamp(24px,4vw,64px) 80px}
+main>*{max-width:var(--measure);margin-inline:auto}
+main,.txt{font-family:var(--font),Literata,Georgia,serif;font-size:var(--size)}
+.note{font:14px/1.5 "Be Vietnam Pro",sans-serif;color:var(--sec);margin-bottom:36px}
+article{padding-bottom:44px;margin-bottom:44px;border-bottom:1px solid var(--line)}
+article:last-child{border:0}
+h2{font-size:1em;line-height:1.3;margin:0}
+time{display:block;font-size:.72em;color:var(--sec);margin:2px 0 18px}
+.txt p{margin:0 0 .9em;line-height:var(--lead);text-wrap:pretty}
+svg.pic{display:block;width:100%;height:auto;border-radius:4px;margin:8px 0 4px}
+.act{display:flex;gap:6px;margin:10px 0 0 -12px}
+.act button{display:flex;align-items:center;gap:7px;height:44px;padding:0 12px;color:var(--sec);font:14px "Be Vietnam Pro",sans-serif}
+.act button:hover,.act [aria-pressed=true]{color:var(--acc)}
+.act [aria-pressed=true] path{fill:currentColor}
+@media(max-width:1000px){
+ main{width:auto;margin-left:84px;margin-right:0;padding:84px 24px 80px}
+ .side{left:16px;width:200px}.side nav{background:var(--page);border:1px solid var(--line);border-radius:12px;margin-left:0;padding:6px}
+ #aa{right:16px}#panel{right:16px}}
+@media(max-width:600px){main{margin-left:0;padding-top:150px}}
+</style></head><body>
+<div class="side"><input id="q" type="search" placeholder="Search" aria-label="Search">
+<button id="menu" class="round" aria-label="Menu" aria-expanded="true" aria-controls="nav"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+<nav id="nav" aria-label="Places"></nav></div>
+<button id="aa" class="round" aria-label="Reading controls" aria-expanded="true" aria-controls="panel">Aa</button>
+<section id="panel" aria-label="Reading controls">
+<label>Font<select id="font"><option>Literata<option>Source Serif 4<option>Lora<option>Merriweather<option>Be Vietnam Pro<option value="">A font on my computer</select></label>
+<label id="ownl" hidden>Font name<input id="own" placeholder="For example, Georgia"></label>
+<label>Text size<output id="so">20</output><input id="size" type="range" min="16" max="30" value="20"></label>
+<label>Line spacing<output id="lo">1.65</output><input id="lead" type="range" min="1.3" max="2.1" step=".05" value="1.65"></label>
+<label>Line width<output id="wo">34</output><input id="wid" type="range" min="24" max="44" value="34"></label>
+<fieldset><legend>Theme</legend><div class="seg" id="look"><button aria-pressed="true" data-v="">Auto</button><button aria-pressed="false" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></div></fieldset>
+</section>
+<main><p class="note">Mockup with made-up posts. Press J or K to jump between them.</p><div id="feed"></div></main>
+<script>{
+const $=i=>document.getElementById(i),R=document.documentElement;
+const pic=`<svg class="pic" viewBox="0 0 640 360" role="img" aria-label="Drawing of hills behind a lake at dusk"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#d98f5c"/><stop offset="1" stop-color="#f3cf95"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#e0b27c"/><stop offset="1" stop-color="#7f6a5c"/></linearGradient></defs><path fill="url(#s)" d="M0 0h640v230H0z"/><circle cx="430" cy="138" r="34" fill="#fff0cc"/><path fill="#b98562" d="M0 190Q90 110 190 165T380 150T640 175V240H0z"/><path fill="#7d5a49" d="M0 215Q120 150 250 205T470 195T640 210V245H0z"/><path fill="url(#w)" d="M0 238h640v122H0z"/><path stroke="#fff0cc" stroke-width="4" stroke-linecap="round" opacity=".7" d="M395 256h70M408 274h46M416 294h28"/><path fill="#3b2a22" d="M130 296q46 22 104 0l-12 20h-80z"/><path stroke="#3b2a22" stroke-width="3" d="M182 298v-52"/><path fill="#f8e6c4" d="M186 248l34 40h-34z"/></svg>`;
+const posts=[
+["Mai Tran","Yesterday at 21:14",["I finally finished the book I have been carrying around since spring. It took nine months, mostly because I kept starting it over on the train and falling asleep by page ten.","The last hundred pages went by in one evening. No phone, one lamp, rain on the roof. I had forgotten that reading could feel like that: not catching up on anything, just staying in one place for a while.","If you have a book you gave up on, give it one more quiet evening."]],
+["Quang Le","Yesterday at 18:40",["Chiều nay ra hồ sớm hơn mọi ngày. Gió nhẹ, nước lặng, chỉ có một chiếc thuyền nhỏ ở phía xa.","Ngồi được gần một tiếng mà không mở điện thoại lần nào."],1],
+["Hannah Wells","Sunday at 09:02",["Small update from the garden: the tomatoes did not make it, the basil has taken over everything, and there is a very confident frog living under the watering can. We are calling it a good year."]]];
+$('feed').innerHTML=posts.map(p=>`<article tabindex="-1"><h2>${p[0]}</h2><time>${p[1]}</time><div class="txt">${p[2].map(t=>`<p>${t}</p>`).join('')}</div>${p[3]?pic:''}<div class="act"><button data-like aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 15.5S2 11.500 2 6.800A3.700 3.700 0 0 1 9 5a3.700 3.700 0 0 1 7 1.800C16 11.500 9 15.500 9 15.500z"/></svg>Like</button><button><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 3h14v10H8l-4 3v-3H2z"/></svg>Comment</button></div></article>`).join('');
+$('nav').innerHTML=['All','Friends','Groups','Pages','Saved','Messenger'].map((n,i)=>`<button ${i?'':'aria-current="page"'}>${n}</button>`).join('');
+const show=(b,p,on)=>{$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)};
+for(const [b,p] of [['menu','nav'],['aa','panel']])$(b).onclick=()=>show(b,p,$(p).hidden);
+if(innerWidth<1100)show('aa','panel',false);if(innerWidth<=1000)show('menu','nav',false);
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('nav').querySelector('[aria-current]').removeAttribute('aria-current');b.setAttribute('aria-current','page')};
+$('feed').onclick=e=>{const b=e.target.closest('[data-like]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+const set=()=>{const own=!$('font').value,f=own?$('own').value:$('font').value;$('ownl').hidden=!own;
+R.style.setProperty('--font',f?JSON.stringify(f):'Literata');R.style.setProperty('--size',$('size').value+'px');R.style.setProperty('--lead',$('lead').value);R.style.setProperty('--measure',$('wid').value+'em');
+$('so').value=$('size').value;$('lo').value=(+$('lead').value).toFixed(2);$('wo').value=$('wid').value};
+$('panel').addEventListener('input',set);
+$('look').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('look').children)x.setAttribute('aria-pressed',x===b);b.dataset.v?R.dataset.look=b.dataset.v:delete R.dataset.look};
+addEventListener('keydown',e=>{if(e.target.closest('input,select')||e.metaKey||e.ctrlKey||!/^[jk]$/i.test(e.key))return;const a=[...document.querySelectorAll('article')],y=a.map(x=>x.getBoundingClientRect().top-40);
+const t=e.key.toLowerCase()==='j'?a.find((_,i)=>y[i]>5):a.findLast((_,i)=>y[i]<-5);if(t){scrollBy({top:t.getBoundingClientRect().top-40});t.focus({preventScroll:true})}});
+}</script></body></html>

@@ -1,7 +1,7 @@
 # Calmuse QA checklist
 
 Run this on a real logged-in account (English interface, desktop Chrome) before each
-release, in light and dark, with reading mode on and off. Load the release build:
+release, in light and dark, with the reading page on and off. Load the release build:
 `npm run build && npm run zip`, unzip it, then load the folder unpacked.
 
 The automated suites cover the same ground on sanitized fixtures:
@@ -18,14 +18,14 @@ each decision to the console with the prefix `[calmuse]`.
 
 | # | Check | How |
 |---|---|---|
-| 1 | Home opens the Friends feed, nothing flashes | Hard-refresh `facebook.com/`. URL becomes `/?filter=friends&sk=h_chr`; Stories, left rail, composer never appear, even for a frame |
-| 2 | Last feed tab is remembered | Pick "All", open Home again: it opens "All" |
-| 3 | Top bar is reduced to search, Home and Messenger | Logo, Reels/Marketplace/Groups/Gaming tabs, app menu, bell and avatar are gone |
-| 4 | Feed has no ads, Reels boxes or "People you may know" | Turn the Friends-feed switch off, scroll the main feed past 50 posts with debug on. Every ad and shelf is outlined; no ordinary post is |
-| 5 | Ads on the Friends feed are hidden | With the switch back on, check position 1 (ads often appear there) |
+| 1 | Home opens the All feed, nothing flashes | Hard-refresh `facebook.com/`. URL becomes `/?filter=all&sk=h_chr`; Stories, left rail, composer never appear, even for a frame |
+| 2 | "Open Home on" works | Pick each choice in the popup, then open Home. "Last feed I used" follows the menu |
+| 3 | Top bar | Reading page: only search is left, no Facebook logo. Other pages: search, Home and Messenger |
+| 4 | Feed has no ads, Reels boxes or "People you may know" | Set Home to Facebook's own, scroll the main feed past 50 posts with debug on. Every ad and shelf is outlined; no ordinary post is |
+| 5 | Ads on the All and Friends feeds are hidden | Scroll 20 posts, including position 1 (ads often appear there) |
 | 6 | Right-column ads are hidden | Main feed: the "Sponsored" block on the right is gone |
 | 7 | Share buttons are hidden | On any post |
-| 8 | Messenger opens the full page | Click the Messenger button: `/messages/` opens, no chat popup |
+| 8 | Messenger opens the full page | Use the menu, and the Messenger button on another page: `/messages/` opens, no chat popup |
 | 9 | Blocked pages | Open `/reel/`, `/reels/`, `/marketplace`, `/gaming`, `/watch`: the Calmuse screen shows, video is paused, focus is on "Back to feed", keys do not reach the page |
 | 10 | Interstitial buttons | "Back to feed" opens the feed; "Continue anyway" shows the page until you leave it |
 | 11 | Popup switches apply without a reload | Flip each switch and each Hide rule with a Facebook tab open |
@@ -33,10 +33,32 @@ each decision to the console with the prefix `[calmuse]`.
 | 13 | Facebook settings link | Opens `/settings` in the Facebook tab |
 | 14 | Log out | Logs out of Facebook (do this last, or with a test account) |
 | 15 | Themes | Light, dark and auto (follow the system setting) look right on the feed, the top bar, the search box, a post dialog and its backdrop, comments |
-| 16 | Reading mode | One centered column about 640 px wide, larger post text, no counts, no comment previews, no right column |
+| 16 | Reading page | One centered page, 48% of the window (at least 560 px), starting at the top; book font; no cards, pictures, counts or right column |
 | 17 | Performance | With debug on, no "slow scan" warnings while scrolling |
+| 18 | Aa panel | Font, own font, size, spacing, width and theme apply at once and survive a reload |
+| 19 | Menu, refresh and keys | Each menu item opens its page; refresh loads new posts from the top; J and K jump between posts, and do nothing while typing |
+| 20 | Open and close a post and a photo | The text keeps the reading font, the Calmuse controls step aside, and closing returns to the same place |
 
 ## Results
+
+### 2026-12-22, build 1.1.0 (Chromium via agent-browser, English, light system theme)
+
+Checked the new reading page on the live site, read only.
+
+| # | Result | Notes |
+|---|---|---|
+| 1 | Partly | `/` opened All with the page in place. First paint is checked in e2e only |
+| 2 | Not run live | e2e covers All, Friends and Facebook's own Home; unit tests cover the rest |
+| 3 | Pass | Search only, no logo, on the reading page |
+| 5 | Pass | About every third unit on All was an ad. The 9 hidden units that could be inspected all had an ad button |
+| 15 | Partly | Feed and post dialog in dark, feed in light. Auto is checked in e2e only |
+| 16 | Pass | Checked at 900, 1366, 1440 and 1600 px |
+| 17 | Partly | Debug mode was not on. Most frames took under 35 ms while scrolling 14 screens; five took 74 to 113 ms |
+| 18 | Pass | Font, size and theme live, with a reload. Own font, spacing and width in unit tests only |
+| 19 | Pass | Groups, Friends, refresh, J and K. Pages, Favourites, Saved and Messenger not clicked live |
+| 20 | Pass, after a fix | The controls used to stay visible over an opened photo |
+
+Not repeated live for this build: 4, 6 to 14. Log out (14) has never been clicked live.
 
 ### 2026-12-21, build 0.1.0 (Chromium via agent-browser, English, light system theme)
 

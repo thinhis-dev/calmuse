@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Live since 2026-12-22 (version 1.0.0): <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
+Version 1.0.0 is live since 2026-12-22; the text below is for 1.1.0: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
 
 Extension ID: `elmgkffgjkeamalglpchfejffhplilnf`
 
@@ -18,7 +18,7 @@ extension works with.
 **Summary** (132 characters max; the store takes it from `description` in `package.json`,
 so changing it needs a new version):
 
-> A calm, reading-first Friends feed for Facebook.
+> A calm, book-like reading page for Facebook. Hides ads, Reels and clutter, with your choice of font, size and warm theme.
 
 **Category:** Workflow & Planning (under Productivity)
 
@@ -26,22 +26,23 @@ so changing it needs a new version):
 
 **Description:**
 
-> Calmuse makes Facebook quiet again. Home opens your Friends feed, newest first, and
-> the noise around it goes away.
+> Calmuse turns your Facebook feed into a page you read like a book: one centered
+> column, book type, warm paper colors, and none of the noise around it.
 >
 > WHAT IT DOES
-> • Opens Home on the chronological Friends feed. The All, Favourites, Groups and Pages
->   tabs stay one click away, and Calmuse remembers the one you used last.
+> • Puts posts on one calm page, without cards, profile pictures or counts.
+> • Aa reading controls: font, text size, line spacing, line width and theme. Five book
+>   fonts are included, or use any font on your computer.
+> • Warm light and dark themes, or follow your system.
+> • A small menu for your feeds, Saved and Messenger, with a refresh button.
+> • Opens Home on the All feed, newest first. Prefer Friends, Groups or Facebook's own
+>   Home? Choose it in the popup.
 > • Hides sponsored posts, right-column ads, Reels boxes and "People you may know".
-> • Hides the sidebars, Reels/Marketplace/Gaming tabs, notifications, Stories, the post
->   box and Share buttons. Turn any of them back on in the popup.
+> • Hides Stories, the post box, notifications and Share buttons.
 > • Shows a quiet screen instead of Reels, Marketplace, Gaming and Watch, with
 >   "Back to feed" and "Continue anyway".
-> • Opens Messenger as a full page instead of a chat popup.
-> • Light and dark themes in soft, warm colors, or follow your system.
-> • Reading mode: one narrow column, larger text, no likes or comment counts.
 >
-> Every switch applies at once, without reloading the page.
+> Every change applies at once. The reading page can be turned off in the popup.
 >
 > PRIVACY
 > Calmuse collects nothing and sends nothing. Your settings stay in your browser.
@@ -52,9 +53,9 @@ so changing it needs a new version):
 **Graphics** (in this folder):
 
 - Icon: `public/icons/icon-128.png`
-- Screenshots (1280×800): `screenshot-1-popup-1280x800.png`, `screenshot-2-blocked-page-1280x800.png`.
-  A screenshot of the cleaned-up feed would help the listing. Take it with a test
-  account, or blur every name and face; never show real people.
+- Screenshots (1280×800), all with made-up posts: `screenshot-1-reading-light-1280x800.png`,
+  `screenshot-2-reading-dark-1280x800.png`, `screenshot-3-popup-1280x800.png`,
+  `screenshot-4-blocked-page-1280x800.png`. Never show real people.
 - Small promo tile (440×280): `promo-tile-440x280.png`
 
 ## Privacy practices tab
@@ -62,13 +63,13 @@ so changing it needs a new version):
 **Single purpose:**
 
 > Calmuse changes how facebook.com looks: it hides distracting parts of the page,
-> opens the Friends feed, and applies a calmer theme and reading layout.
+> opens the feed the user chose, and applies a calmer theme and reading layout.
 
 **Permission justifications:**
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's Calmuse settings (theme, reading mode, which items to hide). |
+| `storage` | Saves the user's Calmuse settings (theme, reading page, font and text size, Home feed, which items to hide). |
 | Host permission `https://*.facebook.com/*` | The content script hides page elements and applies the theme on Facebook pages. Facebook serves some regions from `web.facebook.com`, so all subdomains are needed. |
 
 **Remote code:** No, I am not using remote code.

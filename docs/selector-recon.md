@@ -30,7 +30,7 @@ Feed comparison (scrolled samples, 2026-12-21):
 |---|---|---|---|
 | Main (`/`) | yes | yes | about every 7th post in one session (15 ads); none in two later runs of 70–80 posts |
 | `filter=friends` | **none** | none | **yes**: one ad at position 1 on about half the page loads |
-| `filter=all` | most posts | none | none seen |
+| `filter=all` | most posts | none | none seen on 2026-12-21; **about every third unit** on 2026-12-22 (9 of 9 checked had an ad button such as "Send message") |
 
 The chronological feeds are therefore not ad-free: the sponsored detector must run on them too.
 
@@ -65,6 +65,26 @@ All controls carry English `aria-label`s:
 | Layout row | navigation, `h1`, `[role="main"]`, `[role="complementary"]` |
 | Stories | `[role="region"][aria-label="Stories"]` (contains `[role="grid"][aria-label="stories tray"]`) |
 | New message button | `[role="button"][aria-label="New message"]` |
+
+## Reading layout (checked 2026-12-22, All feed and `/`, desktop Chromium)
+
+- `[role="banner"]` has no box of its own. Its direct children are separate fixed panels: logo
+  and search (left, 360 px), the tab bar (full width) and the account controls (right). The
+  search dropdown opens inside the left panel. In a narrow window search shrinks to an icon.
+- The feed tabs are a left column, `[role="navigation"][aria-label="Feeds"]`, on the
+  chronological feeds. Facebook's own Home has `Shortcuts` there instead.
+- `[role="main"]` is nested twice on the chronological feeds and appears once on `/`. The inner
+  one centers its only child, the feed column. A wrapper two or three levels below that child
+  is fixed at 680 px.
+- The page has a minimum width of 900 px, so narrower windows scroll sideways without Calmuse too.
+- Opening a post or photo changes the URL while the feed stays in the DOM behind it, inside an
+  `aria-hidden="true"` ancestor. Going to Groups removes the feed.
+- Group posts carry `data-ad-rendering-role="story_message"` as well (the older `post-group`
+  fixture does not).
+- The author's picture is an `svg` with a `mask`, in a box beside the heading.
+- Like, Comment and Share are icons only; their text is just the count.
+- Facebook's policy allows fonts from `data:`, its own hosts and `fonts.gstatic.com`. Extension
+  files listed in `web_accessible_resources` load in spite of it.
 
 ## Feed
 
