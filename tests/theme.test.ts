@@ -45,12 +45,16 @@ describe.each([
   it('button text meets 4.5:1 on the accent', () => {
     expect(contrast(p['--cm-on-accent']!, p['--cm-accent']!)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it('white chat text meets 4.5:1 on the reader\'s own bubbles', () => {
+    expect(contrast('#ffffff', p['--cm-bubble']!)).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe('Facebook variable overrides', () => {
   it('cover :root and the nested light/dark mode containers, with !important', () => {
     expect(css).toMatch(/:root,\s*:root \.__fb-light-mode,\s*:root \.__fb-dark-mode \{/);
-    for (const v of ['--surface-background', '--web-wash', '--card-background', '--primary-text', '--secondary-text', '--divider', '--nav-bar-background', '--comment-background', '--accent', '--blue-link', '--popover-background', '--input-background', '--primary-icon', '--secondary-icon']) {
+    for (const v of ['--surface-background', '--web-wash', '--card-background', '--primary-text', '--secondary-text', '--divider', '--nav-bar-background', '--comment-background', '--accent', '--blue-link', '--popover-background', '--input-background', '--primary-icon', '--secondary-icon', '--messenger-card-background', '--mwp-message-row-background', '--chat-incoming-message-bubble-background-color']) {
       expect(css).toMatch(new RegExp(`${v}: var\\(--cm-[\\w-]+\\) !important;`));
     }
   });

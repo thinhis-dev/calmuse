@@ -21,11 +21,6 @@ html[data-cm-reading]:not([data-cm-show-nav-tabs]) [role="main"]:not(:has([role=
   padding-block-start: 24px;
 }
 
-/* Search moves into the logo's place, except while open: Facebook shows its Back button there. */
-html[data-cm-reading] [role="banner"] label:has(input[role="combobox"][aria-label="Search Facebook"][aria-expanded="false"]) {
-  transform: translateX(-48px);
-}
-
 /* Facebook fixes the column at 680 px a few levels down; the line width setting replaces it. */
 html[data-cm-reading] [role="main"]:not(:has([role="main"])) > div > div:has([aria-posinset]),
 html[data-cm-reading] [role="main"]:not(:has([role="main"])) > div > div > div:has([aria-posinset]),

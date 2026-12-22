@@ -8,6 +8,12 @@ html:not([data-cm-show-logo]) [role="banner"] input[role="combobox"][aria-label=
   border-radius: 10px !important;
 }
 
+/* Search moves into the logo's place, except while open: Facebook shows its Back button there.
+   The reading page never shows the logo, whatever its switch says. */
+html:is(:not([data-cm-show-logo]), [data-cm-reading]) [role="banner"] label:has(input[role="combobox"][aria-label="Search Facebook"][aria-expanded="false"]) {
+  transform: translateX(-48px);
+}
+
 /* The Calmuse controls step aside while a post, a photo or another dialog covers the feed.
    Facebook marks the feed aria-hidden behind a post, and hidden behind a photo. */
 html:has(:is([aria-hidden="true"], [hidden]) [role="main"] [data-focus="feed_story"]) #calmuse-shell {

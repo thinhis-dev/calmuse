@@ -313,6 +313,19 @@ test.describe('reading layout', () => {
     await expect(probe.getByText('View more comments')).toBeHidden();
   });
 
+  test('a live post shows no divider, comment box or pinned comment under its buttons', async ({ page }) => {
+    await page.goto(FEED);
+    await page.evaluate(() => {
+      document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe"><div>
+        <div class="buttons"><div role="button" aria-label="Comment on A's live video">icon</div></div>
+        <div style="height:1px"></div>
+        <div><i>me</i><form><div contenteditable="true"></div></form></div>
+        <div><div><div>Pinned comment</div><div role="article">A comment</div></div></div>
+      </div></div>`);
+    });
+    expect(await page.locator('#probe > div > div').evaluateAll((els) => els.map((e) => e.getClientRects().length > 0))).toEqual([true, false, false, false]);
+  });
+
   test('a group post lines up its author and time', async ({ page }) => {
     await page.goto(FEED);
     await page.evaluate(() => {

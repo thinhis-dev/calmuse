@@ -28,6 +28,8 @@
   --cm-icon: #54432f;
   --cm-icon-secondary: #6f5e48;
   --cm-hover: rgba(58, 46, 33, 0.07);
+  /* The reader's own chat bubbles: Facebook writes on them in white. */
+  --cm-bubble: #8a4f1d;
 }
 
 :root[data-cm-theme="dark"] {
@@ -49,6 +51,7 @@
   --cm-icon: #d6c4a6;
   --cm-icon-secondary: #ab9779;
   --cm-hover: rgba(227, 210, 182, 0.08);
+  --cm-bubble: #7d4a1c;
 }
 
 :root,
@@ -80,6 +83,21 @@
   --primary-icon: var(--cm-icon) !important;
   --secondary-icon: var(--cm-icon-secondary) !important;
   --hover-overlay: var(--cm-hover) !important;
+  /* Messenger has its own names for its panels, rows and bubbles. */
+  --messenger-card-background: var(--cm-surface) !important;
+  --messenger-reply-background: var(--cm-comment) !important;
+  --mwp-header-background-color: var(--cm-surface) !important;
+  --mwp-message-row-background: var(--cm-surface) !important;
+  --chat-incoming-message-bubble-background-color: var(--cm-button) !important;
+  --chat-outgoing-message-bubble-background-color: var(--cm-bubble) !important;
+  --card-background-flat: var(--cm-raised) !important;
+  --background-deemphasized: var(--cm-comment) !important;
+  --disabled-button-background: var(--cm-button) !important;
+  --secondary-button-background-floating: var(--cm-button) !important;
+  --input-border-color: var(--cm-divider) !important;
+  /* Loading placeholders. */
+  --glimmer-base-opaque: var(--cm-icon-secondary) !important;
+  --glimmer-high-contrast-base-opaque: var(--cm-icon-secondary) !important;
 }
 
 /* Facebook picks the tooltip's background and text from different themes over a video. */

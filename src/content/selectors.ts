@@ -90,10 +90,10 @@ export const READING_HIDE_SELECTORS: readonly string[] = [
   `${FEED_STORY} [role="button"][aria-label^="Remove "] span[dir="auto"]`,
   `${FEED_STORY} [role="button"][aria-label^="Comment on "] span[dir="auto"]`,
   `${FEED_STORY} [role="button"][aria-label^="Share "] span[dir="auto"]`,
-  // Comments under a post: one block after the buttons, with previews, "View more comments"
-  // and the comment box. Hidden whole, so no link is left pointing at hidden comments. The
+  // Comments under a post: everything after the buttons, with previews, "View more comments",
+  // the comment box, and on live videos a divider and a pinned comment. Hidden whole, so no link is left pointing at hidden comments. The
   // row of buttons has no heading; anything larger that also holds the buttons is a post.
-  `${FEED_STORY} div:has([role="button"][aria-label^="Comment on "]):not(:has(h3, h4)) + div:has([role="article"], form)`,
+  `${FEED_STORY} div:has([role="button"][aria-label^="Comment on "]):not(:has(h3, h4)) ~ div:is(:empty, :has([role="article"], form))`,
   `${FEED_STORY} [role="article"]`,
   `${FEED_STORY} form:has([contenteditable="true"])`,
 ];
