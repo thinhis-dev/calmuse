@@ -18,6 +18,7 @@ import { Interstitial } from './interstitial.ts';
 import { log } from './log.ts';
 import { interceptMessenger } from './messenger.ts';
 import { watchPostKeys } from './post-keys.ts';
+import { returnToReading } from './return-to-reading.ts';
 import { watchRoute } from './router.ts';
 import { FEED_STORY } from './selectors.ts';
 import { Shell } from './shell.ts';
@@ -45,7 +46,9 @@ const homeFeed = new HomeFeedRedirect({
   session: sessionStorage,
 });
 
-const interstitial = new Interstitial(() => location.assign(homeFeedPath(settings) ?? '/'));
+const interstitial = new Interstitial(() => {
+  if (!returnToReading(window.navigation)) location.assign(homeFeedPath(settings) ?? '/');
+});
 const feedFilter = new FeedFilter(settings);
 const shell = new Shell({
   save: (patch) => void saveSettings(patch).catch((e: unknown) => log.warn('could not save the reading settings', e)),
@@ -79,7 +82,7 @@ function onRoute(url: URL): void {
   if (storedSettingsLoaded && homeFeed.onRoute(url)) return;
   syncFeedPage();
   syncShell();
-  interstitial.update(url.pathname, settings);
+  interstitial.update(url, settings);
 }
 
 /** Applies a settings change to everything already running, with no reload. */
@@ -90,7 +93,7 @@ function onSettings(next: Settings): void {
   feedFilter.update(settings);
   syncShell();
   homeFeed.syncHomeTab();
-  interstitial.update(location.pathname, settings);
+  interstitial.update(new URL(location.href), settings);
 }
 
 onRoute(new URL(location.href));

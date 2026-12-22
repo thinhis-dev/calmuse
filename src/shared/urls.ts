@@ -43,6 +43,16 @@ export function isBlockedPath(pathname: string): boolean {
   return BLOCKED_PATH_PATTERNS.some((re) => re.test(pathname));
 }
 
+/**
+ * The one video a URL opens (`/reel/<id>`, `/watch/?v=<id>`), or null for the endless
+ * sections around it (`/reel/`, `/watch/`, `/reel/hashtag/`).
+ */
+export function singleVideo(url: URL): string | null {
+  const reel = /^\/reels?\/(\d+)\/?$/.exec(url.pathname)?.[1];
+  if (reel) return reel;
+  return /^\/watch(\/live)?\/?$/.test(url.pathname) ? url.searchParams.get('v') : null;
+}
+
 export function isHomePath(pathname: string): boolean {
   return HOME_PATHS.includes(pathname);
 }

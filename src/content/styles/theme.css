@@ -82,6 +82,12 @@
   --hover-overlay: var(--cm-hover) !important;
 }
 
+/* Facebook picks the tooltip's background and text from different themes over a video. */
+[role="tooltip"] {
+  background-color: var(--cm-raised) !important;
+  color: var(--cm-text) !important;
+}
+
 :root {
   color-scheme: light;
   background-color: var(--cm-wash);

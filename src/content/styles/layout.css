@@ -13,3 +13,9 @@ html:not([data-cm-show-logo]) [role="banner"] input[role="combobox"][aria-label=
 html:has(:is([aria-hidden="true"], [hidden]) [role="main"] [data-focus="feed_story"]) #calmuse-shell {
   display: none;
 }
+
+/* A full-screen photo or video viewer always fits the window, so the page behind it must not
+   scroll: anything tall left over there would show as empty space below the photo. */
+html:has([hidden] [role="main"] [data-focus="feed_story"]):has([role="dialog"] [role="main"]) {
+  overflow: hidden !important;
+}

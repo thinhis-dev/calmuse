@@ -81,7 +81,7 @@ test.describe('navigation', () => {
   });
 
   test('blocked sections show the interstitial, and "Continue anyway" works', async ({ page }) => {
-    await page.goto(`${FB}/reel/123`);
+    await page.goto(`${FB}/reel/`);
     const overlay = page.locator('#calmuse-interstitial');
     await expect(overlay).toBeVisible();
     await expect(overlay.getByRole('heading')).toHaveText('This section is hidden by Calmuse');
@@ -96,9 +96,28 @@ test.describe('navigation', () => {
     await expect(page).toHaveURL(FEED);
   });
 
+  test('one opened video plays, the next asks, and "Back to feed" returns to the same place without a reload', async ({ page }) => {
+    await page.goto(FEED);
+    const overlay = page.locator('#calmuse-interstitial');
+    await page.evaluate(() => {
+      (window as unknown as { __loadMarker: number }).__loadMarker = 1;
+      window.scrollTo(0, 300);
+      history.pushState(null, '', '/reel/1');
+    });
+    await page.waitForTimeout(200);
+    await expect(overlay).toHaveCount(0);
+    // Facebook replaces the entry for each next reel.
+    await page.evaluate(() => history.replaceState(null, '', '/reel/2'));
+    await expect(overlay.getByRole('heading')).toHaveText('Keep scrolling videos?');
+    await overlay.getByRole('button', { name: 'Back to feed' }).click();
+    await expect(page).toHaveURL(FEED);
+    await expect(overlay).toHaveCount(0);
+    expect(await page.evaluate(() => [(window as unknown as { __loadMarker?: number }).__loadMarker, window.scrollY])).toEqual([1, 300]);
+  });
+
   test('single-page navigation to a blocked section is caught', async ({ page }) => {
     await page.goto(FEED);
-    await page.evaluate(() => history.pushState(null, '', '/watch/?v=1'));
+    await page.evaluate(() => history.pushState(null, '', '/watch/'));
     await expect(page.locator('#calmuse-interstitial')).toBeVisible();
     await page.evaluate(() => history.pushState(null, '', '/?filter=all&sk=h_chr'));
     await expect(page.locator('#calmuse-interstitial')).toHaveCount(0);
@@ -219,6 +238,46 @@ test.describe('reading layout', () => {
       expect(await shellShown(), name).toBe(false);
       await page.evaluate((n) => document.querySelector('.row')!.removeAttribute(n), name);
       expect(await shellShown()).toBe(true);
+    }
+  });
+
+  test('a photo viewer keeps its side panel, and the page behind it does not scroll', async ({ page }) => {
+    await page.goto(FEED);
+    await expect(page.locator('.row > [role="complementary"]')).toBeHidden();
+    await page.evaluate(() => {
+      document.querySelector('.row')!.setAttribute('hidden', '');
+      document.body.insertAdjacentHTML('beforeend', '<div role="dialog"><div role="main">Photo</div><div role="complementary" id="photo-panel">Caption and comments</div></div><div style="height:4000px"></div>');
+    });
+    await expect(page.locator('#photo-panel')).toBeVisible();
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('post text, "See more" and headings share the reading size, whatever Facebook nests inside', async ({ page }) => {
+    await page.goto(FEED);
+    await page.evaluate(() => {
+      document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe">
+        <h3><div dir="ltr" style="font-size:15px"><a>Group name</a></div></h3>
+        <a style="font-size:13px" href="/groups/1/user/2/">Author</a>
+        <div data-ad-rendering-role="story_message">
+          <span dir="auto"><div><span style="font-size:15px"><b>Body</b></span><div role="button" style="font-weight:600">See more</div></div></span>
+          <div style="font-size:30px"><div class="colored">Colored post</div></div>
+        </div></div>`);
+    });
+    const size = (s: string) => page.locator(`#probe ${s}`).evaluate((el) => getComputedStyle(el).fontSize);
+    expect(await Promise.all(['h3 a', 'b', '[role="button"]', '[href*="/user/"]', '.colored'].map(size))).toEqual(['20px', '20px', '20px', '17px', '30px']);
+    expect(await page.locator('#probe [role="button"]').evaluate((el) => getComputedStyle(el).fontWeight)).toBe('400');
+  });
+
+  test('tooltips over a video are readable in both themes', async ({ page }) => {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(FEED);
+      // Facebook styles these from the opposite theme to the page's.
+      await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div class="__fb-dark-mode"><div role="tooltip" style="background:rgba(255,255,255,.8);color:#e3d2b6"><span style="color:var(--primary-text)">Pause</span></div></div>'));
+      const [bg, fg] = await page.locator('[role="tooltip"]').evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.firstElementChild!).color]);
+      expect([bg, fg]).toEqual(colorScheme === 'dark' ? ['rgb(42, 33, 24)', 'rgb(227, 210, 182)'] : ['rgb(253, 247, 234)', 'rgb(58, 46, 33)']);
     }
   });
 

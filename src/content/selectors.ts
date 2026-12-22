@@ -56,10 +56,6 @@ export const ACCOUNT_BUTTON = '[role="button"][aria-label="Account, your profile
 export const ACCOUNT_DIALOG = '[role="dialog"][aria-label="Your profile"]';
 export const MENU_ITEM = '[role="menuitem"]';
 
-/** Facebook nests [role="main"] twice on the feed tabs; the inner one holds the column. */
-export const INNER_MAIN = '[role="main"]:not(:has([role="main"]))';
-/** The centered feed column: the reading layout draws its page here. */
-export const FEED_COLUMN = `${INNER_MAIN} > div:has([aria-posinset])`;
 export const FEEDS_LINK = '[role="navigation"][aria-label="Feeds"] a[href*="filter="]';
 
 /** Facebook chrome that the Calmuse menu replaces in the reading layout. */
@@ -75,8 +71,9 @@ export const TAB_BAR = '[role="banner"] > div:has([role="navigation"][aria-label
 
 /** Engagement noise hidden in the reading layout (inside feed units only, never in post dialogs). */
 export const READING_HIDE_SELECTORS: readonly string[] = [
-  // The right column (contacts, birthdays): the layout is one page.
-  '[role="complementary"]',
+  // The right column (contacts, birthdays): the layout is one page. In a photo or video
+  // viewer the same role holds the caption and comments, which stay.
+  '[role="complementary"]:not([role="dialog"] *)',
   // The author's picture: a masked SVG beside the heading, in a box with no text or media.
   `${FEED_STORY} div:has(> div :is(h3, h4)) > div:has(svg > mask):not(:has(h3, h4, img, video, [dir="auto"]))`,
   `${FEED_STORY} a[aria-label^="Hide post by "]`,

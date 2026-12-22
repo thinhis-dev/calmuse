@@ -52,13 +52,27 @@ html[data-cm-reading] [data-ad-rendering-role="story_message"] :is(span, div)[di
   line-height: var(--cm-line-height) !important;
 }
 
+/* Some posts set their own size again further in, down to the text. Posts on a colored
+   background have no [dir="auto"] and keep Facebook's size. */
+html[data-cm-reading] [data-ad-rendering-role="story_message"] [dir="auto"] :is(div, span, a, strong, h3, h4) {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+/* "See more" is a quiet link, not a heading. */
+html[data-cm-reading] [data-ad-rendering-role="story_message"] [dir="auto"] [role="button"] {
+  color: var(--cm-link) !important;
+  font-weight: 400 !important;
+}
+
 html[data-cm-reading] [data-focus="feed_story"] :is(h3, h4) {
   font-family: var(--cm-font) !important;
   font-size: var(--cm-size) !important;
   line-height: 1.3 !important;
 }
 
-html[data-cm-reading] [data-focus="feed_story"] :is(h3, h4) :is(a, b, strong, span) {
+html[data-cm-reading] [data-focus="feed_story"] :is(h3, h4) :is(a, b, strong, span, div) {
   font-family: inherit !important;
   font-size: inherit !important;
   line-height: inherit !important;
@@ -66,6 +80,12 @@ html[data-cm-reading] [data-focus="feed_story"] :is(h3, h4) :is(a, b, strong, sp
 
 html[data-cm-reading] [data-focus="feed_story"] :is(h3, h4) a {
   font-weight: 600 !important;
+}
+
+/* In a group post the heading is the group; the author is a link in the line below. */
+html[data-cm-reading] [data-focus="feed_story"] a[href*="/groups/"][href*="/user/"] {
+  font-family: var(--cm-font) !important;
+  font-size: calc(var(--cm-size) * 0.85) !important;
 }
 
 /* Like, Comment and the post menu step back until they are needed. */

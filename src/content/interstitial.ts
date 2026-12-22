@@ -1,20 +1,36 @@
 import type { Settings } from '../shared/settings.ts';
-import { isBlockedPath } from '../shared/urls.ts';
+import { isBlockedPath, singleVideo } from '../shared/urls.ts';
 
 export const OVERLAY_ID = 'calmuse-interstitial';
 export const ATTR_BLOCKED = 'data-cm-blocked';
 
-export function shouldBlock(pathname: string, settings: Settings, allowedPath: string | null): boolean {
-  return settings.blockPages && isBlockedPath(pathname) && pathname !== allowedPath;
-}
+/** What the reader is asked: about a whole section, or about the video after the one they opened. */
+type Kind = 'section' | 'nextVideo';
+
+const COPY: Readonly<Record<Kind, { title: string; text: string; proceed: string }>> = {
+  section: {
+    title: 'This section is hidden by Calmuse',
+    text: 'Reels, Marketplace, Gaming and Watch are switched off to keep your feed calm.',
+    proceed: 'Continue anyway',
+  },
+  nextVideo: {
+    title: 'Keep scrolling videos?',
+    text: 'You have left the video you opened. The next ones are picked by Facebook to keep you here.',
+    proceed: 'Watch this one',
+  },
+};
 
 /**
  * Covers Reels, Marketplace, Gaming and Watch with a calm full-screen panel.
+ * A single video the reader opened is allowed; moving on to the next one is not.
  * The page underneath stays as it is (only covered) and its videos are held paused.
- * "Continue anyway" allows the current path until the route changes.
+ * The proceed button allows the current page or video until the route changes.
  */
 export class Interstitial {
-  private allowedPath: string | null = null;
+  /** The page or video allowed right now, or null. */
+  private allowed: string | null = null;
+  private inSection = false;
+  private current: string | null = null;
   private readonly doc: Document;
   private readonly goToFeed: () => void;
 
@@ -24,9 +40,20 @@ export class Interstitial {
   }
 
   /** Call at document_start, on every route change and when settings change. */
-  update(pathname: string, settings: Settings): void {
-    if (this.allowedPath !== null && pathname !== this.allowedPath) this.allowedPath = null;
-    if (shouldBlock(pathname, settings, this.allowedPath)) this.show();
+  update(url: URL, settings: Settings): void {
+    if (!isBlockedPath(url.pathname)) {
+      this.inSection = false;
+      this.allowed = null;
+      this.hide();
+      return;
+    }
+    const video = singleVideo(url);
+    this.current = video ?? url.pathname;
+    // Only a video opened from outside is the reader's choice: Facebook turns /reel/ and
+    // /watch/ into a video of its own choosing.
+    if (!this.inSection) this.allowed = video;
+    this.inSection = true;
+    if (settings.blockPages && this.current !== this.allowed) this.show(video ? 'nextVideo' : 'section');
     else this.hide();
   }
 
@@ -52,9 +79,9 @@ export class Interstitial {
     event.stopImmediatePropagation();
   };
 
-  private show(): void {
+  private show(kind: Kind): void {
     if (this.isShown()) return;
-    const overlay = this.build();
+    const overlay = this.build(kind);
     // <body> may not exist yet at document_start; <html> always does.
     this.doc.documentElement.append(overlay);
     this.doc.documentElement.setAttribute(ATTR_BLOCKED, '');
@@ -73,12 +100,12 @@ export class Interstitial {
     this.doc.defaultView?.removeEventListener('keydown', this.swallowKeys, true);
   }
 
-  private continueAnyway(): void {
-    this.allowedPath = this.doc.location?.pathname ?? null;
+  private proceed(): void {
+    this.allowed = this.current;
     this.hide();
   }
 
-  private build(): HTMLElement {
+  private build(kind: Kind): HTMLElement {
     const d = this.doc;
     const overlay = d.createElement('div');
     overlay.id = OVERLAY_ID;
@@ -90,9 +117,9 @@ export class Interstitial {
     panel.className = 'cm-panel';
     const title = d.createElement('h1');
     title.id = `${OVERLAY_ID}-title`;
-    title.textContent = 'This section is hidden by Calmuse';
+    title.textContent = COPY[kind].title;
     const text = d.createElement('p');
-    text.textContent = 'Reels, Marketplace, Gaming and Watch are switched off to keep your feed calm.';
+    text.textContent = COPY[kind].text;
     const actions = d.createElement('div');
     actions.className = 'cm-actions';
     const back = d.createElement('button');
@@ -102,8 +129,8 @@ export class Interstitial {
     back.addEventListener('click', () => this.goToFeed());
     const cont = d.createElement('button');
     cont.type = 'button';
-    cont.textContent = 'Continue anyway';
-    cont.addEventListener('click', () => this.continueAnyway());
+    cont.textContent = COPY[kind].proceed;
+    cont.addEventListener('click', () => this.proceed());
     actions.append(back, cont);
     panel.append(title, text, actions);
     overlay.append(panel);
