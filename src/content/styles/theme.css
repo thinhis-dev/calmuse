@@ -10,45 +10,45 @@
  */
 
 :root {
-  --cm-wash: #f3f0ea;
-  --cm-surface: #fbf9f5;
-  --cm-raised: #ffffff;
-  --cm-text: #2b2a27;
-  --cm-text-secondary: #5f5a52;
-  --cm-placeholder: #6e695f;
-  --cm-divider: #e2ddd3;
-  --cm-comment: #efebe3;
-  --cm-input: #f0ece5;
-  --cm-button: #e7e2d9;
-  --cm-selected: #e1ebe4;
-  --cm-overlay: rgba(243, 240, 234, 0.8);
-  --cm-accent: #3f6b57;
-  --cm-on-accent: #ffffff;
-  --cm-link: #35624d;
-  --cm-icon: #4a4640;
-  --cm-icon-secondary: #6b665d;
-  --cm-hover: rgba(43, 42, 39, 0.06);
+  --cm-wash: #efe4cf;
+  --cm-surface: #f8f0df;
+  --cm-raised: #fdf7ea;
+  --cm-text: #3a2e21;
+  --cm-text-secondary: #66553f;
+  --cm-placeholder: #6f5e48;
+  --cm-divider: #dccdb1;
+  --cm-comment: #f1e6d0;
+  --cm-input: #f8f0df;
+  --cm-button: #e8dabf;
+  --cm-selected: #ecd9b8;
+  --cm-overlay: rgba(239, 228, 207, 0.85);
+  --cm-accent: #8a4f1d;
+  --cm-on-accent: #fffaf0;
+  --cm-link: #7d4517;
+  --cm-icon: #54432f;
+  --cm-icon-secondary: #6f5e48;
+  --cm-hover: rgba(58, 46, 33, 0.07);
 }
 
 :root[data-cm-theme="dark"] {
-  --cm-wash: #151715;
-  --cm-surface: #1e211e;
-  --cm-raised: #262a26;
-  --cm-text: #e7e4dd;
-  --cm-text-secondary: #aaa69d;
-  --cm-placeholder: #9a968d;
-  --cm-divider: #343833;
-  --cm-comment: #2a2e2a;
-  --cm-input: #262a26;
-  --cm-button: #30352f;
-  --cm-selected: #2a3830;
-  --cm-overlay: rgba(21, 23, 21, 0.8);
-  --cm-accent: #8fbba3;
-  --cm-on-accent: #10140f;
-  --cm-link: #9cc6af;
-  --cm-icon: #dcd8d0;
-  --cm-icon-secondary: #a7a39a;
-  --cm-hover: rgba(231, 228, 221, 0.08);
+  --cm-wash: #17120d;
+  --cm-surface: #1f1811;
+  --cm-raised: #2a2118;
+  --cm-text: #e3d2b6;
+  --cm-text-secondary: #b3a083;
+  --cm-placeholder: #a08c6e;
+  --cm-divider: #3a2e21;
+  --cm-comment: #2a2118;
+  --cm-input: #1f1811;
+  --cm-button: #352a1e;
+  --cm-selected: #3d2e1c;
+  --cm-overlay: rgba(23, 18, 13, 0.85);
+  --cm-accent: #dba262;
+  --cm-on-accent: #1f1811;
+  --cm-link: #e0ab70;
+  --cm-icon: #d6c4a6;
+  --cm-icon-secondary: #ab9779;
+  --cm-hover: rgba(227, 210, 182, 0.08);
 }
 
 :root,

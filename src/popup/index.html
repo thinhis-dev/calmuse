@@ -24,12 +24,23 @@
 
       <section aria-labelledby="view-label">
         <h2 id="view-label">Reading</h2>
-        <label class="switch"><span>Reading mode</span><input type="checkbox" role="switch" data-key="readingMode" /></label>
+        <label class="switch"><span>Book-like reading page</span><input type="checkbox" role="switch" data-key="readingLayout" /></label>
+        <p class="hint">Change the font, text size and spacing with the Aa button on Facebook.</p>
       </section>
 
       <section aria-labelledby="feed-label">
         <h2 id="feed-label">Feed</h2>
-        <label class="switch"><span>Open Home on the Friends feed</span><input type="checkbox" role="switch" data-key="friendsFeed" /></label>
+        <label class="choice"><span>Open Home on</span>
+          <select data-select="homeFeed">
+            <option value="all">All</option>
+            <option value="friends">Friends</option>
+            <option value="favorites">Favourites</option>
+            <option value="groups">Groups</option>
+            <option value="pages">Pages</option>
+            <option value="last">Last feed I used</option>
+            <option value="facebook">Facebook's own Home</option>
+          </select>
+        </label>
         <label class="switch"><span>Block Reels, Marketplace, Gaming and Watch</span><input type="checkbox" role="switch" data-key="blockPages" /></label>
         <label class="switch"><span>Open Messenger as a full page</span><input type="checkbox" role="switch" data-key="messengerFullPage" /></label>
       </section>

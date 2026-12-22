@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HIDE_LABELS, initPopup, patchFor, renderHideRules, writeForm } from '../src/popup/popup.ts';
-import { DEFAULT_SETTINGS, HIDE_RULES, STORAGE_KEY, type Settings } from '../src/shared/settings.ts';
+import { DEFAULT_SETTINGS, HIDE_RULES, HOME_FEEDS, STORAGE_KEY, type Settings } from '../src/shared/settings.ts';
 import { installFakeChrome } from './helpers/fake-chrome.ts';
 
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/popup/index.html'), 'utf8');
@@ -30,20 +30,21 @@ describe('popup form', () => {
   });
 
   it('every control is labelled for screen readers', () => {
-    for (const el of document.querySelectorAll('input')) expect(el.closest('label')?.textContent?.trim()).toBeTruthy();
+    for (const el of document.querySelectorAll('input, select')) expect(el.closest('label')?.textContent?.trim()).toBeTruthy();
     for (const b of document.querySelectorAll('button')) expect(b.textContent?.trim()).toBeTruthy();
   });
 
   it('writes settings into the form', () => {
     const s = structuredClone(DEFAULT_SETTINGS) as Settings;
     s.theme = 'dark';
-    s.readingMode = true;
+    s.readingLayout = false;
+    s.homeFeed = 'groups';
     s.hide.stories = false;
     writeForm(document, s);
     expect(input('input[name="theme"][value="dark"]').checked).toBe(true);
     expect(input('input[name="theme"][value="auto"]').checked).toBe(false);
-    expect(input('[data-key="readingMode"]').checked).toBe(true);
-    expect(input('[data-key="friendsFeed"]').checked).toBe(true);
+    expect(input('[data-key="readingLayout"]').checked).toBe(false);
+    expect(document.querySelector<HTMLSelectElement>('[data-select="homeFeed"]')!.value).toBe('groups');
     expect(input('[data-hide="stories"]').checked).toBe(false);
     expect(input('[data-hide="logo"]').checked).toBe(true);
   });
@@ -52,9 +53,13 @@ describe('popup form', () => {
     const light = input('input[name="theme"][value="light"]');
     light.checked = true;
     expect(patchFor(light)).toEqual({ theme: 'light' });
-    const reading = input('[data-key="readingMode"]');
-    reading.checked = true;
-    expect(patchFor(reading)).toEqual({ readingMode: true });
+    const reading = input('[data-key="readingLayout"]');
+    reading.checked = false;
+    expect(patchFor(reading)).toEqual({ readingLayout: false });
+    const home = document.querySelector<HTMLSelectElement>('[data-select="homeFeed"]')!;
+    expect([...home.options].map((o) => o.value).sort()).toEqual([...HOME_FEEDS].sort());
+    home.value = 'last';
+    expect(patchFor(home)).toEqual({ homeFeed: 'last' });
     const stories = input('[data-hide="stories"]');
     stories.checked = false;
     expect(patchFor(stories)).toEqual({ hide: { stories: false } });
@@ -84,8 +89,8 @@ describe('initPopup', () => {
     await vi.waitFor(() => expect((fake.data[STORAGE_KEY] as Settings).hide.stories).toBe(false));
     expect((fake.data[STORAGE_KEY] as Settings).theme).toBe('light');
 
-    await chrome.storage.sync.set({ [STORAGE_KEY]: { ...(fake.data[STORAGE_KEY] as Settings), readingMode: true } });
-    expect(input('[data-key="readingMode"]').checked).toBe(true);
+    await chrome.storage.sync.set({ [STORAGE_KEY]: { ...(fake.data[STORAGE_KEY] as Settings), readingLayout: false } });
+    expect(input('[data-key="readingLayout"]').checked).toBe(false);
   });
 
   it('opens Facebook settings in a new tab when the active tab is not Facebook', async () => {

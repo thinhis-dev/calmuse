@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, FB, test } from './extension.ts';
 import { fixture } from './fake-facebook.ts';
 
-const FRIENDS = `${FB}/?filter=friends&sk=h_chr`;
+const FEED = `${FB}/?filter=all&sk=h_chr`;
 
 const isHidden = (page: Page, selector: string) =>
   page.locator(selector).first().evaluate((el) => {
@@ -12,15 +12,15 @@ const isHidden = (page: Page, selector: string) =>
 
 test.describe('first paint', () => {
   test('hidden elements and the theme are applied before the page finishes parsing', async ({ page }) => {
-    await page.goto(FRIENDS);
+    await page.goto(FEED);
     const first = await page.evaluate(() => (window as unknown as { __firstPaint: Record<string, string> }).__firstPaint);
     expect(first).toEqual({ storiesDisplay: 'none', leftRailDisplay: 'none', theme: 'light' });
   });
 });
 
 test.describe('static declutter', () => {
-  test('leaves only search, Home and Messenger in the top bar, and hides page chrome', async ({ page }) => {
-    await page.goto(FRIENDS);
+  test('leaves only search from the top bar, and hides page chrome', async ({ page }) => {
+    await page.goto(FEED);
     for (const sel of [
       '[role="navigation"][aria-label="Shortcuts"]',
       '[role="banner"] a[aria-label="Reels"]',
@@ -38,7 +38,7 @@ test.describe('static declutter', () => {
     ]) {
       expect(await isHidden(page, sel), sel).toBe(true);
     }
-    for (const sel of ['[role="banner"] a[aria-label="Home"]', '[aria-label="Messenger"]', 'input[aria-label="Search Facebook"]', '.feed-list']) {
+    for (const sel of ['input[aria-label="Search Facebook"]', '.feed-list']) {
       expect(await isHidden(page, sel), sel).toBe(false);
     }
   });
@@ -46,7 +46,7 @@ test.describe('static declutter', () => {
 
 test.describe('feed filter', () => {
   test('hides shelves and ads, keeps posts, and catches units added while scrolling', async ({ page }) => {
-    await page.goto(FRIENDS);
+    await page.goto(FEED);
     const hiddenUnits = () => page.locator('.unit[data-cm-hidden]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-name')}:${e.getAttribute('data-cm-hidden')}`));
     await expect.poll(hiddenUnits).toEqual(['reels-shelf:reelsShelf', 'ad-in-feed:sponsored', 'pymk-shelf:peopleYouMayKnow', 'ad-in-feed-carousel:sponsored', 'ad-in-feed-text-label:sponsored']);
     await expect(page.locator('.unit[data-name="post-friend"]')).toBeVisible();
@@ -72,12 +72,12 @@ test.describe('feed filter', () => {
 });
 
 test.describe('navigation', () => {
-  test('Home opens the Friends feed with no loop', async ({ page }) => {
+  test('Home opens the All feed with no loop', async ({ page }) => {
     await page.goto(`${FB}/`);
-    await expect(page).toHaveURL(FRIENDS);
+    await expect(page).toHaveURL(FEED);
     await page.waitForTimeout(800);
-    await expect(page).toHaveURL(FRIENDS);
-    await expect(page.locator('[role="banner"] a[aria-label="Home"]')).toHaveAttribute('href', '/?filter=friends&sk=h_chr');
+    await expect(page).toHaveURL(FEED);
+    await expect(page.locator('[role="banner"] a[aria-label="Home"]')).toHaveAttribute('href', '/?filter=all&sk=h_chr');
   });
 
   test('blocked sections show the interstitial, and "Continue anyway" works', async ({ page }) => {
@@ -93,19 +93,19 @@ test.describe('navigation', () => {
   test('"Back to feed" returns to the chosen feed', async ({ page }) => {
     await page.goto(`${FB}/marketplace/`);
     await page.getByRole('button', { name: 'Back to feed' }).click();
-    await expect(page).toHaveURL(FRIENDS);
+    await expect(page).toHaveURL(FEED);
   });
 
   test('single-page navigation to a blocked section is caught', async ({ page }) => {
-    await page.goto(FRIENDS);
+    await page.goto(FEED);
     await page.evaluate(() => history.pushState(null, '', '/watch/?v=1'));
     await expect(page.locator('#calmuse-interstitial')).toBeVisible();
-    await page.evaluate(() => history.pushState(null, '', '/?filter=friends&sk=h_chr'));
+    await page.evaluate(() => history.pushState(null, '', '/?filter=all&sk=h_chr'));
     await expect(page.locator('#calmuse-interstitial')).toHaveCount(0);
   });
 
-  test('the Messenger button opens the full Messages page', async ({ page }) => {
-    await page.goto(FRIENDS);
+  test('the Messenger button opens the full Messages page outside the reading layout', async ({ page }) => {
+    await page.goto(`${FB}/groups/feed/`);
     let pageSawClick = false;
     await page.exposeFunction('__pageClick', () => (pageSawClick = true));
     await page.evaluate(() => document.addEventListener('click', () => (window as unknown as { __pageClick: () => void }).__pageClick()));
@@ -117,7 +117,7 @@ test.describe('navigation', () => {
 
 test.describe('popup', () => {
   test('every switch applies to an open Facebook tab with no reload, and is kept', async ({ page, popup }) => {
-    await page.goto(FRIENDS);
+    await page.goto(FEED);
     await page.evaluate(() => ((window as unknown as { __loadMarker: number }).__loadMarker = 1));
     const p = await popup();
     await p.getByRole('heading', { name: 'Hide' }).click();
@@ -127,14 +127,16 @@ test.describe('popup', () => {
 
     await p.locator('label.switch', { hasText: 'Sponsored posts and ads' }).locator('input').uncheck();
     await expect(page.locator('.unit[data-name="ad-in-feed"]')).toBeVisible();
-    await expect(page.locator('[aria-label$="sponsored content"]').first()).toBeVisible();
 
     await p.getByRole('radio', { name: 'Dark' }).check();
     await expect(page.locator('html')).toHaveAttribute('data-cm-theme', 'dark');
 
-    await p.locator('label.switch', { hasText: 'Reading mode' }).locator('input').check();
     await expect(page.locator('html')).toHaveAttribute('data-cm-reading', '');
-    await expect(page.locator('[role="complementary"]')).toBeHidden();
+    await p.locator('label.switch', { hasText: 'Book-like reading page' }).locator('input').uncheck();
+    await expect(page.locator('html')).not.toHaveAttribute('data-cm-reading');
+    await expect(page.locator('#calmuse-shell')).toHaveCount(0);
+    await expect(page.locator('[role="banner"] a[aria-label="Home"]')).toBeVisible();
+    await expect(page.locator('[aria-label$="sponsored content"]').first()).toBeVisible();
 
     expect(await page.evaluate(() => (window as unknown as { __loadMarker?: number }).__loadMarker)).toBe(1);
 
@@ -143,16 +145,87 @@ test.describe('popup', () => {
     await expect(page.locator('html')).toHaveAttribute('data-cm-theme', 'dark');
     await expect(page.locator('[role="region"][aria-label="Stories"]')).toBeVisible();
     const p2 = await popup();
-    await expect(p2.locator('label.switch', { hasText: 'Reading mode' }).locator('input')).toBeChecked();
+    await expect(p2.locator('label.switch', { hasText: 'Book-like reading page' }).locator('input')).not.toBeChecked();
   });
 
-  test('switching the Friends feed off restores Home', async ({ page, popup }) => {
+  test('"Open Home on" picks the feed, and can restore Facebook\'s own Home', async ({ page, popup }) => {
     const p = await popup();
-    await p.locator('label.switch', { hasText: 'Open Home on the Friends feed' }).locator('input').uncheck();
-    await expect.poll(() => p.evaluate(async () => ((await chrome.storage.sync.get('settings')).settings as { friendsFeed?: boolean } | undefined)?.friendsFeed)).toBe(false);
+    const choose = async (value: string) => {
+      await p.locator('select[data-select="homeFeed"]').selectOption(value);
+      await expect.poll(() => p.evaluate(async () => ((await chrome.storage.sync.get('settings')).settings as { homeFeed?: string } | undefined)?.homeFeed)).toBe(value);
+    };
+    await choose('friends');
+    await page.goto(`${FB}/`);
+    await expect(page).toHaveURL(`${FB}/?filter=friends&sk=h_chr`);
+    await choose('facebook');
     await page.goto(`${FB}/`);
     await page.waitForTimeout(500);
     await expect(page).toHaveURL(`${FB}/`);
     await expect(page.locator('[role="banner"] a[aria-label="Home"]')).toHaveAttribute('href', /^(\/|https:\/\/www\.facebook\.com\/)$/);
+  });
+});
+
+test.describe('reading layout', () => {
+  const text = '[data-ad-rendering-role="story_message"] [dir="auto"]';
+
+  test('centers one page and sets book type, with no card shadows', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto(FEED);
+    const box = (await page.locator('.feed-list').boundingBox())!;
+    expect(box.width).toBeCloseTo(1600 * 0.48, -1);
+    expect(Math.abs(box.x + box.width / 2 - 800)).toBeLessThan(12);
+    const style = await page.locator(text).first().evaluate((el) => ({ size: getComputedStyle(el).fontSize, family: getComputedStyle(el).fontFamily }));
+    expect(style.size).toBe('20px');
+    expect(style.family).toContain('Calmuse Literata');
+  });
+
+  test("loads the bundled font under Facebook's font policy, Vietnamese included", async ({ page }) => {
+    await page.goto(FEED);
+    await page.locator(text).first().evaluate((el) => (el.textContent = 'Chiếc thuyền nhỏ ở phía xa'));
+    const loaded = () => page.evaluate(() => [...document.fonts].filter((f) => f.family.includes('Literata') && f.status === 'loaded').map((f) => f.unicodeRange.includes('U+1EA0') || f.unicodeRange.toUpperCase().includes('1EA0')));
+    await expect.poll(async () => (await loaded()).includes(true)).toBe(true);
+    expect((await loaded()).length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('Aa changes apply at once and survive a reload', async ({ page }) => {
+    await page.goto(FEED);
+    await page.getByRole('button', { name: 'Reading controls' }).click();
+    await page.getByRole('slider', { name: 'Text size' }).fill('26');
+    await page.getByRole('combobox', { name: 'Font', exact: true }).selectOption('lora');
+    await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+    const now = () => page.locator(text).first().evaluate((el) => `${getComputedStyle(el).fontSize} ${getComputedStyle(el).fontFamily.split(',')[0]} ${document.documentElement.getAttribute('data-cm-theme')}`);
+    await expect.poll(now).toBe('26px "Calmuse Lora" dark');
+    await page.reload();
+    await expect.poll(now).toBe('26px "Calmuse Lora" dark');
+  });
+
+  test('the menu switches feeds, and refresh reloads the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto(FEED);
+    await page.evaluate(() => ((window as unknown as { __loadMarker: number }).__loadMarker = 1));
+    await page.getByRole('button', { name: 'Refresh feed' }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __loadMarker?: number }).__loadMarker)).toBeUndefined();
+    await page.getByRole('link', { name: 'Groups', exact: true }).last().click();
+    await expect(page).toHaveURL(`${FB}/?filter=groups&sk=h_chr`);
+    await expect(page.getByRole('navigation', { name: 'Calmuse menu' }).locator('[aria-current]')).toHaveText('Groups');
+  });
+
+  test('the controls step aside while a post or photo covers the feed', async ({ page }) => {
+    await page.goto(FEED);
+    const shellShown = () => page.locator('#calmuse-shell').evaluate((el) => getComputedStyle(el).display !== 'none');
+    expect(await shellShown()).toBe(true);
+    for (const [name, value] of [['aria-hidden', 'true'], ['hidden', '']] as const) {
+      await page.evaluate(([n, v]) => document.querySelector('.row')!.setAttribute(n, v), [name, value] as const);
+      expect(await shellShown(), name).toBe(false);
+      await page.evaluate((n) => document.querySelector('.row')!.removeAttribute(n), name);
+      expect(await shellShown()).toBe(true);
+    }
+  });
+
+  test('stays off outside Home feeds', async ({ page }) => {
+    await page.goto(`${FB}/groups/feed/`);
+    await expect(page.locator('html')).toHaveAttribute('data-cm-theme', 'light');
+    await expect(page.locator('html')).not.toHaveAttribute('data-cm-reading');
+    await expect(page.locator('#calmuse-shell')).toHaveCount(0);
   });
 });

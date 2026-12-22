@@ -9,7 +9,9 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: '*.spec.ts',
   fullyParallel: true,
-  workers: 2,
+  workers: 5,
   timeout: 30_000,
+  // Every page is local, so an action that waits longer than this has the wrong locator.
+  use: { actionTimeout: 5000 },
   reporter: [['list']],
 });

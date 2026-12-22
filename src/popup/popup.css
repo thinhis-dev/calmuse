@@ -1,26 +1,26 @@
 /* The popup uses the same palette as the in-page theme and follows the system theme. */
 :root {
   color-scheme: light dark;
-  --bg: #f3f0ea;
-  --surface: #fbf9f5;
-  --text: #2b2a27;
-  --text-2: #5f5a52;
-  --divider: #e2ddd3;
-  --accent: #3f6b57;
-  --on-accent: #ffffff;
-  --track: #cfc9be;
+  --bg: #efe4cf;
+  --surface: #f8f0df;
+  --text: #3a2e21;
+  --text-2: #66553f;
+  --divider: #dccdb1;
+  --accent: #8a4f1d;
+  --on-accent: #fffaf0;
+  --track: #cdbb99;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #151715;
-    --surface: #1e211e;
-    --text: #e7e4dd;
-    --text-2: #aaa69d;
-    --divider: #343833;
-    --accent: #8fbba3;
-    --on-accent: #10140f;
-    --track: #4a4f49;
+    --bg: #17120d;
+    --surface: #1f1811;
+    --text: #e3d2b6;
+    --text-2: #b3a083;
+    --divider: #3a2e21;
+    --accent: #dba262;
+    --on-accent: #1f1811;
+    --track: #57462f;
   }
 }
 
@@ -94,6 +94,37 @@ summary {
   border-radius: 10px;
   background: var(--surface);
   cursor: pointer;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.choice span {
+  white-space: nowrap;
+}
+
+.choice select {
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.hint {
+  margin: 0;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--text-2);
 }
 
 .switch.small {

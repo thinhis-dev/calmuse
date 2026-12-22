@@ -1,9 +1,9 @@
-import { FEED_FILTERS, type FeedFilter } from './settings.ts';
+import { FEED_FILTERS, type FeedFilter, type Settings } from './settings.ts';
 
 /** Facebook's chronological feed tabs are `/?filter=<tab>&sk=h_chr`. */
 export const CHRONOLOGICAL_SK = 'h_chr';
-export const FRIENDS_FEED_PATH = '/?filter=friends&sk=h_chr';
 export const MESSAGES_PATH = '/messages/';
+export const SAVED_PATH = '/saved/';
 export const SETTINGS_PATH = '/settings';
 /** `www` redirects to `web` in some regions; Facebook sends the visitor to the right host. */
 export const FACEBOOK_ORIGIN = 'https://www.facebook.com';
@@ -11,6 +11,12 @@ export const FACEBOOK_URL_PATTERN = 'https://*.facebook.com/*';
 
 export function feedPath(filter: FeedFilter): string {
   return `/?filter=${filter}&sk=${CHRONOLOGICAL_SK}`;
+}
+
+/** The feed Home should open, or null for Facebook's own Home. */
+export function homeFeedPath(settings: Settings): string | null {
+  if (settings.homeFeed === 'facebook') return null;
+  return feedPath(settings.homeFeed === 'last' ? settings.feedFilter : settings.homeFeed);
 }
 
 export const HOME_PATHS: readonly string[] = ['/', '/home.php'];

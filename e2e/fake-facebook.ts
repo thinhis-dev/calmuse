@@ -18,7 +18,7 @@ const PARSE_PROBE = `<script>
 /** A page shaped like facebook.com, built only from sanitized fixtures. */
 export function feedPage(units: string[] = FEED_UNITS): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Facebook</title>
-<style>body{margin:0;font:15px system-ui;background:var(--web-wash);color:var(--primary-text)} .row{display:flex;justify-content:space-between} [role=main]{flex:1 1 744px} [role=navigation][aria-label=Shortcuts],[role=complementary]{flex:0 9999 360px}</style>
+<style>body{margin:0;font:15px system-ui;background:var(--web-wash);color:var(--primary-text)} .row{display:flex;justify-content:space-between} [role=main]{flex:1 1 744px;display:flex;flex-direction:column;align-items:center} [role=navigation][aria-label=Shortcuts],[role=complementary]{flex:0 9999 360px}</style>
 </head><body>
 ${fixture('top-bar')}
 <div class="row">

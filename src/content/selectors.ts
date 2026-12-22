@@ -56,10 +56,30 @@ export const ACCOUNT_BUTTON = '[role="button"][aria-label="Account, your profile
 export const ACCOUNT_DIALOG = '[role="dialog"][aria-label="Your profile"]';
 export const MENU_ITEM = '[role="menuitem"]';
 
-/** Engagement noise hidden in reading mode (inside feed units only, never in post dialogs). */
+/** Facebook nests [role="main"] twice on the feed tabs; the inner one holds the column. */
+export const INNER_MAIN = '[role="main"]:not(:has([role="main"]))';
+/** The centered feed column: the reading layout draws its page here. */
+export const FEED_COLUMN = `${INNER_MAIN} > div:has([aria-posinset])`;
+export const FEEDS_LINK = '[role="navigation"][aria-label="Feeds"] a[href*="filter="]';
+
+/** Facebook chrome that the Calmuse menu replaces in the reading layout. */
+export const LAYOUT_HIDE_SELECTORS: readonly string[] = [
+  // The logo is not Calmuse's: hidden here even when its own switch is off.
+  '[role="banner"] a[aria-label="Facebook"]',
+  '[role="navigation"][aria-label="Feeds"]',
+  '[role="navigation"][aria-label="Shortcuts"]',
+  '[aria-label="Account controls and settings"] > div:has([role="button"][aria-label="Messenger"])',
+];
+/** The full-width tab bar, unless the user chose to show the tabs. */
+export const TAB_BAR = '[role="banner"] > div:has([role="navigation"][aria-label="Facebook"])';
+
+/** Engagement noise hidden in the reading layout (inside feed units only, never in post dialogs). */
 export const READING_HIDE_SELECTORS: readonly string[] = [
-  // The right column (contacts, birthdays): reading mode is one column.
+  // The right column (contacts, birthdays): the layout is one page.
   '[role="complementary"]',
+  // The author's picture: a masked SVG beside the heading, in a box with no text or media.
+  `${FEED_STORY} div:has(> div :is(h3, h4)) > div:has(svg > mask):not(:has(h3, h4, img, video, [dir="auto"]))`,
+  `${FEED_STORY} a[aria-label^="Hide post by "]`,
   `${FEED_STORY} [role="toolbar"][aria-label="See who reacted to this"]`,
   // The counts are drawn inside the Like, Comment and Share buttons themselves.
   `${FEED_STORY} [role="button"][aria-label^="React with "] span[dir="auto"]`,

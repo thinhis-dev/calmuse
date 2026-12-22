@@ -1,6 +1,6 @@
 import { HIDE_RULES } from '../shared/settings.ts';
 import { ATTR_DEBUG, ATTR_HIDDEN, ATTR_READING, showAttribute } from './apply-settings.ts';
-import { READING_HIDE_SELECTORS, STATIC_HIDE_SELECTORS } from './selectors.ts';
+import { LAYOUT_HIDE_SELECTORS, READING_HIDE_SELECTORS, STATIC_HIDE_SELECTORS, TAB_BAR } from './selectors.ts';
 
 const HIDE = '{ display: none !important; }';
 
@@ -19,7 +19,8 @@ export function generateHideCss(): string {
   blocks.push(
     `/* Units hidden by the feed filter */\nhtml:not([${ATTR_DEBUG}]) [${ATTR_HIDDEN}] ${HIDE}`,
     `html[${ATTR_DEBUG}] [${ATTR_HIDDEN}] { outline: 3px dashed #d9480f !important; outline-offset: -3px; opacity: 0.55; }`,
-    `/* Reading mode: engagement noise */\n${READING_HIDE_SELECTORS.map((s) => `html[${ATTR_READING}] ${s}`).join(',\n')} ${HIDE}`,
+    `/* Reading layout: Facebook chrome and engagement noise */\n${[...LAYOUT_HIDE_SELECTORS, ...READING_HIDE_SELECTORS].map((s) => `html[${ATTR_READING}] ${s}`).join(',\n')} ${HIDE}`,
+    `html[${ATTR_READING}]:not([${showAttribute('navTabs')}]) ${TAB_BAR} ${HIDE}`,
   );
   return `${blocks.join('\n\n')}\n`;
 }

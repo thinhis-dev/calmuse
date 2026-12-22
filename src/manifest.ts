@@ -28,6 +28,8 @@ export function buildManifest(version: string, description: string): chrome.runt
         all_frames: false,
       },
     ],
+    // Facebook's pages load the bundled reading fonts through the injected stylesheet.
+    web_accessible_resources: [{ resources: ['fonts/*.woff2'], matches: [FACEBOOK_URL_PATTERN] }],
     action: { default_popup: POPUP_FILE, default_title: 'Calmuse', default_icon: icons },
   };
 }

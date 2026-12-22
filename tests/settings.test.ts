@@ -28,14 +28,15 @@ describe('mergeSettings', () => {
     expect(merged.theme).toBe('dark');
     expect(merged.hide.stories).toBe(false);
     expect(merged.hide.leftRail).toBe(true);
-    expect(merged.friendsFeed).toBe(true);
+    expect(merged.homeFeed).toBe('all');
   });
 
   it('drops unknown keys and replaces values of the wrong type', () => {
-    const merged = mergeSettings({ theme: 'neon', readingMode: 'yes', feedFilter: 'reels', extra: 1, hide: { logo: 0, bogus: true } });
+    const merged = mergeSettings({ theme: 'neon', readingLayout: 'yes', homeFeed: 'marketplace', feedFilter: 'reels', extra: 1, hide: { logo: 0, bogus: true } });
     expect(merged.theme).toBe('auto');
-    expect(merged.readingMode).toBe(false);
-    expect(merged.feedFilter).toBe('friends');
+    expect(merged.readingLayout).toBe(true);
+    expect(merged.homeFeed).toBe('all');
+    expect(merged.feedFilter).toBe('all');
     expect(merged).not.toHaveProperty('extra');
     expect(merged.hide.logo).toBe(true);
     expect(merged.hide).not.toHaveProperty('bogus');
@@ -45,6 +46,32 @@ describe('mergeSettings', () => {
     const merged = mergeSettings({});
     merged.hide.logo = false;
     expect(DEFAULT_SETTINGS.hide.logo).toBe(true);
+  });
+});
+
+describe('settings stored by version 1.0', () => {
+  it('turns the new layout on even where the old reading mode was off', () => {
+    expect(mergeSettings({ readingMode: false, friendsFeed: true, feedFilter: 'friends' })).toMatchObject({ readingLayout: true, homeFeed: 'all', feedFilter: 'friends' });
+  });
+
+  it("keeps Facebook's own Home for users who had switched the redirect off", () => {
+    expect(mergeSettings({ friendsFeed: false }).homeFeed).toBe('facebook');
+    expect(mergeSettings({ friendsFeed: false, homeFeed: 'pages' }).homeFeed).toBe('pages');
+  });
+});
+
+describe('reading settings', () => {
+  it('keeps numbers in range and replaces wrong types', () => {
+    expect(mergeSettings({ reading: { size: 99, lineHeight: 0, width: Number.NaN, font: 'papyrus' } }).reading).toEqual({ ...DEFAULT_SETTINGS.reading, size: 30, lineHeight: 1.3 });
+  });
+
+  it('strips anything from a font name that could end the CSS value', () => {
+    expect(mergeSettings({ reading: { customFont: 'Arial"; } body { display: none' } }).reading.customFont).toBe('Arial  body  display none');
+    expect(mergeSettings({ reading: { customFont: '  Phông chữ Việt 2 ' } }).reading.customFont).toBe('Phông chữ Việt 2');
+  });
+
+  it('patches one value without losing the others', () => {
+    expect(applyPatch(mergeSettings({ reading: { font: 'lora' } }), { reading: { size: 24 } }).reading).toMatchObject({ font: 'lora', size: 24 });
   });
 });
 
@@ -68,9 +95,9 @@ describe('chrome.storage.sync', () => {
   });
 
   it('loads a partial stored object over the defaults', async () => {
-    fake = installFakeChrome({ [STORAGE_KEY]: { readingMode: true } });
+    fake = installFakeChrome({ [STORAGE_KEY]: { readingLayout: false } });
     const s = await loadSettings();
-    expect(s.readingMode).toBe(true);
+    expect(s.readingLayout).toBe(false);
     expect(s.hide).toEqual(DEFAULT_SETTINGS.hide);
   });
 
@@ -80,6 +107,11 @@ describe('chrome.storage.sync', () => {
     const stored = fake.data[STORAGE_KEY] as typeof DEFAULT_SETTINGS;
     expect(stored.theme).toBe('dark');
     expect(stored.hide.composer).toBe(false);
+  });
+
+  it('keeps every change when several are saved at once', async () => {
+    await Promise.all([saveSettings({ theme: 'dark' }), saveSettings({ reading: { size: 24 } }), saveSettings({ reading: { font: 'lora' } })]);
+    expect(fake.data[STORAGE_KEY]).toMatchObject({ theme: 'dark', reading: { size: 24, font: 'lora' } });
   });
 
   it('calls back with merged settings on a sync change, and stops after unsubscribe', async () => {

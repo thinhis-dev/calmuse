@@ -7,27 +7,33 @@
  */
 import { isCalmuseMessage } from '../shared/messages.ts';
 import { DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from '../shared/settings.ts';
-import { feedPath, MESSAGES_PATH } from '../shared/urls.ts';
+import { homeFeedPath, isHomePath, MESSAGES_PATH } from '../shared/urls.ts';
 import { logOut } from './account-actions.ts';
-import { applySettings, readCachedSettings, writeCachedSettings } from './apply-settings.ts';
+import { applyReading, applySettings, readCachedSettings, writeCachedSettings } from './apply-settings.ts';
 import { watchDom } from './dom-watch.ts';
 import { FeedFilter } from './feed-filter.ts';
-import { FriendsFeed } from './friends-feed.ts';
+import { FeedPage } from './feed-page.ts';
+import { HomeFeedRedirect } from './home-feed.ts';
 import { Interstitial } from './interstitial.ts';
 import { log } from './log.ts';
 import { interceptMessenger } from './messenger.ts';
+import { watchPostKeys } from './post-keys.ts';
 import { watchRoute } from './router.ts';
 import { FEED_STORY } from './selectors.ts';
+import { Shell } from './shell.ts';
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 let settings: Settings = readCachedSettings() ?? { ...DEFAULT_SETTINGS };
 
-const apply = () => applySettings(settings, darkQuery.matches);
+const feedPage = new FeedPage();
+let onFeed = feedPage.isShown(location.pathname);
+
+const apply = () => applySettings(settings, { prefersDark: darkQuery.matches, onFeed });
 apply();
 
 if (import.meta.env.DEV) log.info('content script running', location.pathname);
 
-const friendsFeed = new FriendsFeed({
+const homeFeed = new HomeFeedRedirect({
   getSettings: () => settings,
   rememberFilter: (feedFilter) => {
     settings = { ...settings, feedFilter };
@@ -39,8 +45,28 @@ const friendsFeed = new FriendsFeed({
   session: sessionStorage,
 });
 
-const interstitial = new Interstitial(() => location.assign(feedPath(settings.feedFilter)));
+const interstitial = new Interstitial(() => location.assign(homeFeedPath(settings) ?? '/'));
 const feedFilter = new FeedFilter(settings);
+const shell = new Shell({
+  save: (patch) => void saveSettings(patch).catch((e: unknown) => log.warn('could not save the reading settings', e)),
+  preview: applyReading,
+  refresh: () => {
+    // Chrome would restore the old position; a refresh should start at the newest post.
+    window.scrollTo(0, 0);
+    location.reload();
+  },
+});
+const syncShell = () => shell.update(settings, new URL(location.href), settings.readingLayout && onFeed);
+syncShell();
+
+/** Turns the reading layout on or off as Home feeds come and go. Cheap: runs on every DOM batch. */
+function syncFeedPage(): void {
+  const next = feedPage.isShown(location.pathname);
+  if (next === onFeed) return;
+  onFeed = next;
+  apply();
+  syncShell();
+}
 
 /**
  * The visual layers trust the synchronous cache, but the Home redirect navigates
@@ -50,7 +76,9 @@ const feedFilter = new FeedFilter(settings);
 let storedSettingsLoaded = false;
 
 function onRoute(url: URL): void {
-  if (storedSettingsLoaded && friendsFeed.onRoute(url)) return;
+  if (storedSettingsLoaded && homeFeed.onRoute(url)) return;
+  syncFeedPage();
+  syncShell();
   interstitial.update(url.pathname, settings);
 }
 
@@ -60,7 +88,8 @@ function onSettings(next: Settings): void {
   writeCachedSettings(settings);
   apply();
   feedFilter.update(settings);
-  friendsFeed.syncHomeTab();
+  syncShell();
+  homeFeed.syncHomeTab();
   interstitial.update(location.pathname, settings);
 }
 
@@ -71,10 +100,12 @@ interceptMessenger(
   () => location.assign(MESSAGES_PATH),
 );
 darkQuery.addEventListener('change', apply);
+watchPostKeys(() => settings.readingLayout && isHomePath(location.pathname));
 
 watchDom(() => {
+  syncFeedPage();
   feedFilter.scan();
-  friendsFeed.syncHomeTab();
+  homeFeed.syncHomeTab();
 });
 
 chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {

@@ -7,3 +7,9 @@
 html:not([data-cm-show-logo]) [role="banner"] input[role="combobox"][aria-label="Search Facebook"] {
   border-radius: 10px !important;
 }
+
+/* The Calmuse controls step aside while a post, a photo or another dialog covers the feed.
+   Facebook marks the feed aria-hidden behind a post, and hidden behind a photo. */
+html:has(:is([aria-hidden="true"], [hidden]) [role="main"] [data-focus="feed_story"]) #calmuse-shell {
+  display: none;
+}

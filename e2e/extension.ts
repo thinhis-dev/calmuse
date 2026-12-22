@@ -15,6 +15,9 @@ export function unpackedExtensionId(dir: string): string {
 
 export const FB = 'https://www.facebook.com';
 
+/** Facebook's own font policy (checked 2026-12-22): bundled fonts must load in spite of it. */
+const FONT_POLICY = 'font-src data: *.facebook.com *.fbcdn.net *.fbsbx.com https://fonts.gstatic.com';
+
 /** Serves the fake facebook.com and blocks every other request, so tests never reach the real site. */
 async function routeFakeFacebook(context: BrowserContext) {
   await context.route('**/*', async (route) => {
@@ -26,7 +29,7 @@ async function routeFakeFacebook(context: BrowserContext) {
       : url.pathname.startsWith('/messages')
         ? messagesPage()
         : feedPage();
-    return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
+    return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'content-security-policy': FONT_POLICY }, body });
   });
 }
 

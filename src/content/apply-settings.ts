@@ -1,4 +1,4 @@
-import { HIDE_RULES, mergeSettings, type HideRule, type Settings, type Theme } from '../shared/settings.ts';
+import { HIDE_RULES, mergeSettings, type HideRule, type ReadingFont, type ReadingSettings, type Settings, type Theme } from '../shared/settings.ts';
 
 /**
  * Settings reach the page as attributes on <html>, which the injected stylesheet reads.
@@ -33,10 +33,40 @@ function toggle(root: Element, name: string, on: boolean, value = ''): void {
   else root.removeAttribute(name);
 }
 
-export function applySettings(settings: Settings, prefersDark: boolean, root: Element = document.documentElement): void {
+/** CSS font families; the bundled ones are declared in styles/fonts.css. */
+const FONT_FAMILIES: Readonly<Record<Exclude<ReadingFont, 'custom'>, string>> = {
+  literata: '"Calmuse Literata", Georgia, serif',
+  'source-serif': '"Calmuse Source Serif 4", Georgia, serif',
+  lora: '"Calmuse Lora", Georgia, serif',
+  merriweather: '"Calmuse Merriweather", Georgia, serif',
+  'be-vietnam': '"Calmuse Be Vietnam Pro", system-ui, sans-serif',
+};
+
+export function fontFamily({ font, customFont }: ReadingSettings): string {
+  if (font !== 'custom') return FONT_FAMILIES[font];
+  // customFont is cleaned by mergeSettings, so it cannot contain a quote.
+  return customFont ? `"${customFont}", ${FONT_FAMILIES.literata}` : FONT_FAMILIES.literata;
+}
+
+/** Sets the variables that styles/reading.css reads. The Aa panel also calls this to preview a change. */
+export function applyReading(reading: ReadingSettings, root: HTMLElement = document.documentElement): void {
+  root.style.setProperty('--cm-font', fontFamily(reading));
+  root.style.setProperty('--cm-size', `${reading.size}px`);
+  root.style.setProperty('--cm-line-height', String(reading.lineHeight));
+  root.style.setProperty('--cm-line-width', String(reading.width));
+}
+
+export interface PageState {
+  prefersDark: boolean;
+  /** The page is a Home feed, the only place the reading layout applies. */
+  onFeed: boolean;
+}
+
+export function applySettings(settings: Settings, page: PageState, root: HTMLElement = document.documentElement): void {
   for (const rule of HIDE_RULES) toggle(root, showAttribute(rule), !settings.hide[rule]);
-  root.setAttribute(ATTR_THEME, resolveTheme(settings.theme, prefersDark));
-  toggle(root, ATTR_READING, settings.readingMode);
+  root.setAttribute(ATTR_THEME, resolveTheme(settings.theme, page.prefersDark));
+  toggle(root, ATTR_READING, settings.readingLayout && page.onFeed);
+  applyReading(settings.reading, root);
   toggle(root, ATTR_DEBUG, settings.debug);
 }
 

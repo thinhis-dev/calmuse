@@ -23,6 +23,10 @@ describe('manifest', () => {
     });
   });
 
+  it('exposes only the font files, and only to Facebook', () => {
+    expect(m.web_accessible_resources).toEqual([{ resources: ['fonts/*.woff2'], matches: ['https://*.facebook.com/*'] }]);
+  });
+
   it('uses no Meta branding in its name', () => {
     expect(m.name).toBe('Calmuse');
     expect(`${m.name} ${m.short_name}`).not.toMatch(/facebook|meta/i);

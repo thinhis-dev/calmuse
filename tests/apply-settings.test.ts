@@ -5,6 +5,8 @@ import {
   ATTR_READING,
   ATTR_THEME,
   CACHE_KEY,
+  fontFamily,
+  type PageState,
   readCachedSettings,
   resolveTheme,
   showAttribute,
@@ -13,6 +15,8 @@ import {
 import { DEFAULT_SETTINGS, type Settings } from '../src/shared/settings.ts';
 
 const settings = (patch: Partial<Settings> = {}): Settings => ({ ...structuredClone(DEFAULT_SETTINGS), ...patch }) as Settings;
+
+const page = (patch: Partial<PageState> = {}): PageState => ({ prefersDark: false, onFeed: true, ...patch });
 
 describe('showAttribute', () => {
   it('turns the setting key into a kebab-case opt-out attribute', () => {
@@ -24,26 +28,49 @@ describe('showAttribute', () => {
 describe('applySettings', () => {
   it('sets no opt-out attributes for the defaults', () => {
     const root = document.createElement('html');
-    applySettings(settings(), false, root);
-    expect([...root.attributes].map((a) => a.name)).toEqual([ATTR_THEME]);
+    applySettings(settings(), page(), root);
+    expect([...root.attributes].map((a) => a.name)).toEqual([ATTR_THEME, ATTR_READING, 'style']);
     expect(root.getAttribute(ATTR_THEME)).toBe('light');
   });
 
   it('adds and removes attributes as settings change', () => {
     const root = document.createElement('html');
-    const s = settings({ readingMode: true, debug: true, theme: 'dark' });
+    const s = settings({ debug: true, theme: 'dark' });
     s.hide.stories = false;
-    applySettings(s, false, root);
+    applySettings(s, page(), root);
     expect(root.hasAttribute(showAttribute('stories'))).toBe(true);
     expect(root.hasAttribute(ATTR_READING)).toBe(true);
     expect(root.hasAttribute(ATTR_DEBUG)).toBe(true);
     expect(root.getAttribute(ATTR_THEME)).toBe('dark');
 
-    applySettings(settings(), true, root);
+    applySettings(settings({ readingLayout: false }), page({ prefersDark: true }), root);
     expect(root.hasAttribute(showAttribute('stories'))).toBe(false);
     expect(root.hasAttribute(ATTR_READING)).toBe(false);
     expect(root.hasAttribute(ATTR_DEBUG)).toBe(false);
     expect(root.getAttribute(ATTR_THEME)).toBe('dark');
+  });
+});
+
+describe('reading layout', () => {
+  it('is on by default, but only on Home feeds', () => {
+    const root = document.createElement('html');
+    applySettings(settings(), page(), root);
+    expect(root.hasAttribute(ATTR_READING)).toBe(true);
+    applySettings(settings(), page({ onFeed: false }), root);
+    expect(root.hasAttribute(ATTR_READING)).toBe(false);
+  });
+
+  it('passes the reading settings to the stylesheet as variables', () => {
+    const root = document.createElement('html');
+    applySettings(settings({ reading: { font: 'lora', customFont: '', size: 24, lineHeight: 1.8, width: 30 } }), page(), root);
+    const value = (name: string) => root.style.getPropertyValue(name);
+    expect([value('--cm-font'), value('--cm-size'), value('--cm-line-height'), value('--cm-line-width')]).toEqual(['"Calmuse Lora", Georgia, serif', '24px', '1.8', '30']);
+  });
+
+  it('uses a font from the computer, and falls back to Literata when no name is given', () => {
+    const reading = { ...DEFAULT_SETTINGS.reading, font: 'custom' as const };
+    expect(fontFamily({ ...reading, customFont: 'Comic Neue' })).toMatch(/^"Comic Neue", /);
+    expect(fontFamily(reading)).toMatch(/^"Calmuse Literata"/);
   });
 });
 
@@ -68,7 +95,7 @@ describe('localStorage cache', () => {
   it('falls back to null for a corrupted value and to defaults for missing keys', () => {
     localStorage.setItem(CACHE_KEY, '{not json');
     expect(readCachedSettings()).toBeNull();
-    localStorage.setItem(CACHE_KEY, '{"readingMode":true}');
+    localStorage.setItem(CACHE_KEY, '{"theme":"dark"}');
     expect(readCachedSettings()?.hide).toEqual(DEFAULT_SETTINGS.hide);
   });
 

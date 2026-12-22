@@ -27,12 +27,15 @@ const TARGETS: Partial<Record<HideRule, () => Element | null>> = {
   sponsored: () => $('[aria-label$="sponsored content"]'),
 };
 
-function setup(settings: Settings = structuredClone(DEFAULT_SETTINGS) as Settings) {
+const OFF = { ...DEFAULT_SETTINGS, readingLayout: false };
+const PAGE = { prefersDark: false, onFeed: true };
+
+function setup(settings: Settings = structuredClone(OFF) as Settings) {
   mountPage(['post-friend', 'post-group']);
   const style = document.createElement('style');
   style.textContent = buildContentCss();
   document.head.replaceChildren(style);
-  applySettings(settings, false);
+  applySettings(settings, PAGE);
 }
 
 describe('generated hide CSS', () => {
@@ -55,7 +58,7 @@ describe('hide rules on live fixtures', () => {
     });
 
     it(`${rule} comes back when switched off, with no reload`, () => {
-      applySettings({ ...DEFAULT_SETTINGS, hide: { ...DEFAULT_SETTINGS.hide, [rule]: false } }, false);
+      applySettings({ ...OFF, hide: { ...DEFAULT_SETTINGS.hide, [rule]: false } }, PAGE);
       expect(hidden(target())).toBe(false);
     });
   }
@@ -82,12 +85,12 @@ describe('hide rules on live fixtures', () => {
     const unit = $('.feed-list > *')!;
     unit.setAttribute(ATTR_HIDDEN, 'sponsored');
     expect(hidden(unit)).toBe(true);
-    applySettings({ ...DEFAULT_SETTINGS, debug: true }, false);
+    applySettings({ ...OFF, debug: true }, PAGE);
     expect(hidden(unit)).toBe(false);
   });
 });
 
-describe('reading mode', () => {
+describe('reading layout', () => {
   beforeEach(() => setup());
 
   it('hides counts, the reaction summary and the right column only when on', () => {
@@ -95,12 +98,32 @@ describe('reading mode', () => {
     const summary = $('[role="toolbar"][aria-label="See who reacted to this"]');
     const rail = $('[role="complementary"]');
     expect([hidden(count), hidden(summary), hidden(rail)]).toEqual([false, false, false]);
-    applySettings({ ...DEFAULT_SETTINGS, readingMode: true }, false);
+    applySettings({ ...DEFAULT_SETTINGS }, PAGE);
     expect([hidden(count), hidden(summary), hidden(rail)]).toEqual([true, true, true]);
   });
 
+  it('replaces the logo, tab bar, left columns and Messenger button with the Calmuse menu', () => {
+    const targets = ['[role="banner"] a[aria-label="Facebook"]', '[role="banner"] a[aria-label="Home"]', '[role="navigation"][aria-label="Shortcuts"]', '[role="button"][aria-label="Messenger"]'];
+    applySettings({ ...DEFAULT_SETTINGS, hide: { ...DEFAULT_SETTINGS.hide, logo: false, leftRail: false } }, PAGE);
+    for (const sel of targets) expect(hidden($(sel)), sel).toBe(true);
+    expect(hidden($('input[aria-label="Search Facebook"]'))).toBe(false);
+  });
+
+  it('keeps the tab bar when the user chose to show the tabs', () => {
+    applySettings({ ...DEFAULT_SETTINGS, hide: { ...DEFAULT_SETTINGS.hide, navTabs: false } }, PAGE);
+    expect(hidden($('[role="banner"] a[aria-label="Groups"]'))).toBe(false);
+  });
+
+  it("hides the author's picture but never the author, text or photos", () => {
+    applySettings({ ...DEFAULT_SETTINGS }, PAGE);
+    expect(hidden($('[data-focus="feed_story"] svg:has(> mask)'))).toBe(true);
+    for (const sel of ['h3, h4', 'img', '[data-ad-rendering-role="story_message"]']) {
+      for (const el of document.querySelectorAll(`[data-focus="feed_story"] :is(${sel})`)) if (!el.closest('[role="toolbar"]')) expect(hidden(el), sel).toBe(false);
+    }
+  });
+
   it('keeps the Like and Comment buttons usable', () => {
-    applySettings({ ...DEFAULT_SETTINGS, readingMode: true }, false);
+    applySettings({ ...DEFAULT_SETTINGS }, PAGE);
     expect(hidden($('[role="main"] [aria-label^="React with Like"]'))).toBe(false);
     expect(hidden($('[role="main"] [aria-label^="Comment on "]'))).toBe(false);
   });

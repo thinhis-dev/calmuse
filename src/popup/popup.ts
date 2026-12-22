@@ -5,6 +5,7 @@ import {
   onSettingsChanged,
   saveSettings,
   type HideRule,
+  type HomeFeed,
   type Settings,
   type SettingsPatch,
   type Theme,
@@ -28,7 +29,7 @@ export const HIDE_LABELS: Readonly<Record<HideRule, string>> = {
   peopleYouMayKnow: 'People you may know',
 };
 
-type BoolKey = 'readingMode' | 'friendsFeed' | 'blockPages' | 'messengerFullPage' | 'debug';
+type BoolKey = 'readingLayout' | 'blockPages' | 'messengerFullPage' | 'debug';
 
 export function renderHideRules(container: HTMLElement): void {
   const doc = container.ownerDocument;
@@ -50,13 +51,15 @@ export function renderHideRules(container: HTMLElement): void {
 
 /** Puts the settings into the form. */
 export function writeForm(root: ParentNode, settings: Settings): void {
+  root.querySelector<HTMLSelectElement>('select[data-select="homeFeed"]')!.value = settings.homeFeed;
   for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="theme"]')) radio.checked = radio.value === settings.theme;
   for (const input of root.querySelectorAll<HTMLInputElement>('input[data-key]')) input.checked = settings[input.dataset.key as BoolKey];
   for (const input of root.querySelectorAll<HTMLInputElement>('input[data-hide]')) input.checked = settings.hide[input.dataset.hide as HideRule];
 }
 
 /** The settings change one form control stands for, or null for anything else. */
-export function patchFor(input: HTMLInputElement): SettingsPatch | null {
+export function patchFor(input: HTMLInputElement | HTMLSelectElement): SettingsPatch | null {
+  if (input instanceof HTMLSelectElement) return input.dataset.select === 'homeFeed' ? { homeFeed: input.value as HomeFeed } : null;
   if (input.name === 'theme') return input.checked ? { theme: input.value as Theme } : null;
   if (input.dataset.key) return { [input.dataset.key as BoolKey]: input.checked };
   if (input.dataset.hide) return { hide: { [input.dataset.hide as HideRule]: input.checked } };
@@ -145,7 +148,7 @@ export async function initPopup(doc: Document = document): Promise<void> {
   onSettingsChanged((settings) => writeForm(doc, settings));
 
   doc.addEventListener('change', (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
+    if (!(event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)) return;
     const patch = patchFor(event.target);
     if (patch) void saveSettings(patch);
   });

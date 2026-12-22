@@ -1,5 +1,5 @@
 import type { FeedFilter, Settings } from '../shared/settings.ts';
-import { chronologicalFilter, feedPath, isUnfilteredHome } from '../shared/urls.ts';
+import { chronologicalFilter, homeFeedPath, isUnfilteredHome } from '../shared/urls.ts';
 import { log } from './log.ts';
 import { HOME_TAB } from './selectors.ts';
 
@@ -14,11 +14,10 @@ const ORIGINAL_HREF = 'data-cm-home-href';
 
 /** Where Home should go instead, or null to leave the URL alone. */
 export function redirectTarget(url: URL, settings: Settings): string | null {
-  if (!settings.friendsFeed || !isUnfilteredHome(url)) return null;
-  return feedPath(settings.feedFilter);
+  return isUnfilteredHome(url) ? homeFeedPath(settings) : null;
 }
 
-export interface FriendsFeedDeps {
+export interface HomeFeedDeps {
   getSettings: () => Settings;
   rememberFilter: (filter: FeedFilter) => void;
   hasFeed: () => boolean;
@@ -28,17 +27,17 @@ export interface FriendsFeedDeps {
 }
 
 /**
- * Sends Home to the last chosen chronological feed tab (Friends by default).
+ * Sends Home to the feed chosen in the settings (All by default).
  * Guards: at most one redirect per page load, and the redirect switches itself off
  * for the session when Facebook bounces back or the feed does not load.
  */
-export class FriendsFeed {
+export class HomeFeedRedirect {
   private redirected = false;
   private landingTimer: ReturnType<typeof setTimeout> | undefined;
-  private readonly deps: FriendsFeedDeps;
+  private readonly deps: HomeFeedDeps;
   private readonly now: () => number;
 
-  constructor(deps: FriendsFeedDeps) {
+  constructor(deps: HomeFeedDeps) {
     this.deps = deps;
     this.now = deps.now ?? Date.now;
   }
@@ -74,7 +73,7 @@ export class FriendsFeed {
     if (!tab) return;
     const settings = this.deps.getSettings();
     if (!tab.hasAttribute(ORIGINAL_HREF)) tab.setAttribute(ORIGINAL_HREF, tab.getAttribute('href') ?? '/');
-    const href = settings.friendsFeed && !this.isOff() ? feedPath(settings.feedFilter) : tab.getAttribute(ORIGINAL_HREF)!;
+    const href = (this.isOff() ? null : homeFeedPath(settings)) ?? tab.getAttribute(ORIGINAL_HREF)!;
     if (tab.getAttribute('href') !== href) tab.setAttribute('href', href);
   }
 
@@ -103,7 +102,7 @@ export class FriendsFeed {
   private turnOff(reason: string): void {
     this.safeSet(REDIRECT_OFF_KEY, '1');
     this.safeRemove(REDIRECT_PENDING_KEY);
-    log.warn(`Friends feed redirect turned off for this session: ${reason}.`);
+    log.warn(`Home feed redirect turned off for this session: ${reason}.`);
   }
 
   private safeGet(key: string): string | null {
