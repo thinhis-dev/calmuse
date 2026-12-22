@@ -40,6 +40,8 @@ const FONT_FAMILIES: Readonly<Record<Exclude<ReadingFont, 'custom'>, string>> = 
   lora: '"Calmuse Lora", Georgia, serif',
   merriweather: '"Calmuse Merriweather", Georgia, serif',
   'be-vietnam': '"Calmuse Be Vietnam Pro", system-ui, sans-serif',
+  // Facebook picks this per system (Segoe UI on Windows); the list is only a fallback.
+  facebook: 'var(--font-family-default, "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif)',
 };
 
 export function fontFamily({ font, customFont }: ReadingSettings): string {

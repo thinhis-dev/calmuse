@@ -32,6 +32,7 @@ const FONT_LABELS: Readonly<Record<ReadingFont, string>> = {
   lora: 'Lora',
   merriweather: 'Merriweather',
   'be-vietnam': 'Be Vietnam Pro',
+  facebook: 'Facebook’s own font',
   custom: 'A font on my computer',
 };
 

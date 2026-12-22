@@ -19,11 +19,17 @@ export const STATIC_HIDE_SELECTORS: Readonly<Partial<Record<HideRule, readonly s
   accountMenu: ['[aria-label="Account controls and settings"] > div:has([role="button"][aria-label="Account, your profile"])'],
   logo: ['[role="banner"] a[aria-label="Facebook"]'],
   composer: [
+    // On Facebook's own Home the whole card is a labelled region, with a heading for screen readers.
+    '[role="main"] [role="region"]:has([aria-label="Live video"]):has([aria-label="Photo/video"]):not(:has([aria-posinset]))',
     // The composer card has no label of its own: match the card by its buttons, and
     // never a container that also holds feed units, Stories or post headings.
     '[role="main"] div:has([aria-label="Live video"]):has([aria-label="Photo/video"]):not(:has([aria-posinset], [role="region"], h3, h4))',
   ],
-  stories: ['[role="region"][aria-label="Stories"]'],
+  stories: [
+    '[role="region"][aria-label="Stories"]',
+    // The shelf between posts on Facebook's own Home. It has no heading, so the feed filter skips it.
+    '[data-focus="feed_story"]:has([role="region"][aria-label="stories in feed"])',
+  ],
   newMessageButton: ['[role="button"][aria-label="New message"]'],
   shareButton: ['[role="button"][aria-label^="Share "][aria-label*="post"]'],
   sponsored: ['[role="complementary"] section:has([aria-label$="sponsored content"])'],
@@ -80,9 +86,14 @@ export const READING_HIDE_SELECTORS: readonly string[] = [
   `${FEED_STORY} [role="toolbar"][aria-label="See who reacted to this"]`,
   // The counts are drawn inside the Like, Comment and Share buttons themselves.
   `${FEED_STORY} [role="button"][aria-label^="React with "] span[dir="auto"]`,
+  // The Like button after the reader has reacted ("Remove Love …").
+  `${FEED_STORY} [role="button"][aria-label^="Remove "] span[dir="auto"]`,
   `${FEED_STORY} [role="button"][aria-label^="Comment on "] span[dir="auto"]`,
   `${FEED_STORY} [role="button"][aria-label^="Share "] span[dir="auto"]`,
-  // Inline comment previews and the comment box (not seen in the 2026-12-21 sample).
+  // Comments under a post: one block after the buttons, with previews, "View more comments"
+  // and the comment box. Hidden whole, so no link is left pointing at hidden comments. The
+  // row of buttons has no heading; anything larger that also holds the buttons is a post.
+  `${FEED_STORY} div:has([role="button"][aria-label^="Comment on "]):not(:has(h3, h4)) + div:has([role="article"], form)`,
   `${FEED_STORY} [role="article"]`,
   `${FEED_STORY} form:has([contenteditable="true"])`,
 ];

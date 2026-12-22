@@ -45,6 +45,16 @@ test.describe('static declutter', () => {
 });
 
 test.describe('feed filter', () => {
+  test('hides the Stories shelf between posts, and shows it when Stories are switched on', async ({ page, popup }) => {
+    await page.goto(FEED);
+    await page.evaluate(() => document.querySelector('.feed-list')!.insertAdjacentHTML('beforeend', '<div class="unit"><div aria-posinset="99" data-focus="feed_story" id="shelf"><span>Stories</span><div role="region" aria-label="stories in feed">x</div></div></div>'));
+    await expect(page.locator('#shelf')).toBeHidden();
+    const settings = await popup();
+    await settings.getByText('Hide', { exact: true }).click();
+    await settings.getByRole('switch', { name: 'Stories' }).click();
+    await expect(page.locator('#shelf')).toBeVisible();
+  });
+
   test('hides shelves and ads, keeps posts, and catches units added while scrolling', async ({ page }) => {
     await page.goto(FEED);
     const hiddenUnits = () => page.locator('.unit[data-cm-hidden]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-name')}:${e.getAttribute('data-cm-hidden')}`));
@@ -218,6 +228,14 @@ test.describe('reading layout', () => {
     await expect.poll(now).toBe('26px "Calmuse Lora" dark');
   });
 
+  test("Facebook's own font can be chosen", async ({ page }) => {
+    await page.goto(FEED);
+    await page.evaluate(() => document.documentElement.style.setProperty('--font-family-default', 'Probe Font, sans-serif'));
+    await page.getByRole('button', { name: 'Reading controls' }).click();
+    await page.getByRole('combobox', { name: 'Font', exact: true }).selectOption({ label: 'Facebook’s own font' });
+    await expect.poll(() => page.locator(text).first().evaluate((el) => getComputedStyle(el).fontFamily)).toBe('"Probe Font", sans-serif');
+  });
+
   test('the menu switches feeds, and refresh reloads the page', async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto(FEED);
@@ -279,6 +297,33 @@ test.describe('reading layout', () => {
       const [bg, fg] = await page.locator('[role="tooltip"]').evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.firstElementChild!).color]);
       expect([bg, fg]).toEqual(colorScheme === 'dark' ? ['rgb(42, 33, 24)', 'rgb(227, 210, 182)'] : ['rgb(253, 247, 234)', 'rgb(58, 46, 33)']);
     }
+  });
+
+  test('comments under a post go as one block, and counts stay hidden after reacting', async ({ page }) => {
+    await page.goto(FEED);
+    await page.evaluate(() => {
+      document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe"><div>
+        <div class="buttons"><div role="button" aria-label="Remove Love from A's post"><i>icon</i><span dir="auto">129</span></div><div role="button" aria-label="Comment on A's post">icon</div></div>
+        <div class="comments"><div><div role="button">View more comments</div></div><div role="article">A comment</div></div>
+      </div></div>`);
+    });
+    const probe = page.locator('#probe');
+    await expect(probe.locator('.buttons i')).toBeVisible();
+    await expect(probe.getByText('129')).toBeHidden();
+    await expect(probe.getByText('View more comments')).toBeHidden();
+  });
+
+  test('a group post lines up its author and time', async ({ page }) => {
+    await page.goto(FEED);
+    await page.evaluate(() => {
+      document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<span id="probe" dir="ltr" style="font-size:13px;line-height:16px"><div style="display:flex">
+        <span><a href="/groups/1/user/2/"><span style="font-size:13px">Author<i style="display:inline-block"></i></span></a></span>
+        <span class="time">an hour ago<i style="display:inline-block"></i></span></div></span>`);
+    });
+    // An empty inline-block sits on the text baseline.
+    const [author, time] = await page.locator('#probe i').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
+    expect(Math.abs(author! - time!)).toBeLessThan(0.6);
+    expect(await page.locator('#probe a span').evaluate((el) => getComputedStyle(el).fontSize)).toBe('17px');
   });
 
   test('stays off outside Home feeds', async ({ page }) => {

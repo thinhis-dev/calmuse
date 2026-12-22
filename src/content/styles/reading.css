@@ -86,10 +86,22 @@ html[data-cm-reading] [data-focus="feed_story"] :is(h3, h4) a {
 html[data-cm-reading] [data-focus="feed_story"] a[href*="/groups/"][href*="/user/"] {
   font-family: var(--cm-font) !important;
   font-size: calc(var(--cm-size) * 0.85) !important;
+  line-height: 1.3 !important;
 }
 
-/* Like, Comment and the post menu step back until they are needed. */
-html[data-cm-reading] [data-focus="feed_story"] [role="button"]:is([aria-label^="React "], [aria-label^="Comment on "], [aria-label^="Actions for this post"]) {
+html[data-cm-reading] [data-focus="feed_story"] a[href*="/groups/"][href*="/user/"] span {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+/* The time keeps Facebook's size, so the two share a baseline instead of a top edge. */
+html[data-cm-reading] [data-focus="feed_story"] [dir="ltr"] > div:has(> span a[href*="/groups/"][href*="/user/"]) {
+  align-items: baseline !important;
+}
+
+/* Like, Comment, Share and the post menu step back until they are needed. */
+html[data-cm-reading] [data-focus="feed_story"] [role="button"]:is([aria-label^="React "], [aria-label^="Comment on "], [aria-label^="Share "], [aria-label^="Actions for this post"]) {
   opacity: 0.7;
 }
 

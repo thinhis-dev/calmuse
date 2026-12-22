@@ -7,8 +7,8 @@ export const FEED_FILTERS: readonly FeedFilter[] = ['friends', 'all', 'favorites
 export type HomeFeed = FeedFilter | 'last' | 'facebook';
 export const HOME_FEEDS: readonly HomeFeed[] = [...FEED_FILTERS, 'last', 'facebook'];
 
-export type ReadingFont = 'literata' | 'source-serif' | 'lora' | 'merriweather' | 'be-vietnam' | 'custom';
-export const READING_FONTS: readonly ReadingFont[] = ['literata', 'source-serif', 'lora', 'merriweather', 'be-vietnam', 'custom'];
+export type ReadingFont = 'literata' | 'source-serif' | 'lora' | 'merriweather' | 'be-vietnam' | 'facebook' | 'custom';
+export const READING_FONTS: readonly ReadingFont[] = ['literata', 'source-serif', 'lora', 'merriweather', 'be-vietnam', 'facebook', 'custom'];
 
 export interface ReadingSettings {
   font: ReadingFont;

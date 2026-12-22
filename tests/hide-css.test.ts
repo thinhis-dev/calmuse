@@ -21,7 +21,7 @@ const TARGETS: Partial<Record<HideRule, () => Element | null>> = {
   notifications: () => $('[aria-label="Notifications"]'),
   accountMenu: () => $('[aria-label="Account, your profile"]'),
   logo: () => $('[role="banner"] a[aria-label="Facebook"]'),
-  composer: () => $('[aria-label="Photo/video"]'),
+  composer: () => $('[role="region"]:has([aria-label="Photo/video"])'),
   stories: () => $('[role="region"][aria-label="Stories"]'),
   shareButton: () => $('[aria-label^="Share "][aria-label*="post"]'),
   sponsored: () => $('[aria-label$="sponsored content"]'),
