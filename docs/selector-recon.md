@@ -89,6 +89,14 @@ All controls carry English `aria-label`s:
   colored background have no `[dir="auto"]` and set their size inline.
 - Facebook shortens the page above the viewport when it returns to the feed, so compare a post's place on
   screen, not `scrollY`.
+- Facebook's own Home differs from the chronological feeds. The post box is a `role="region"` labelled
+  "Create a post" that contains an `h3`, and a Stories shelf sits between posts: a feed unit with no heading,
+  holding `[role="region"][aria-label="stories in feed"]`.
+- Comments under a post (seen on Facebook's own Home) are the block right after the row of buttons. It holds the
+  `role="article"` previews, "View more comments" (a button with no label) and the comment box.
+- After the reader reacts, the Like button's label changes from "React with Like" to "Remove Love …".
+- In group posts the author's name is a `span` inside the link with its own font size, in a flex row with the time.
+- `--font-family-default` on the root holds the font Facebook uses on this system.
 - The author's picture is an `svg` with a `mask`, in a box beside the heading.
 - Like, Comment and Share are icons only; their text is just the count.
 - Facebook's policy allows fonts from `data:`, its own hosts and `fonts.gstatic.com`. Extension

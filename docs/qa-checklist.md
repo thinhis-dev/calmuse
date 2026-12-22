@@ -43,6 +43,19 @@ each decision to the console with the prefix `[calmuse]`.
 
 ## Results
 
+### 2026-12-22, build 1.1.2 (Chromium via agent-browser, English, dark)
+
+Checked on Facebook's own Home as well as the chronological feeds, read only.
+
+| Check | Result |
+|---|---|
+| Post box and Stories, top and between posts, on Facebook's own Home | Pass, hidden |
+| Group post author and time | Pass, same baseline, author at 17 px (the 1.1.1 result measured the link, not its text, which was still 13 px) |
+| Count on a post the reader reacted to | Pass, hidden; the reaction icon stays |
+| Comments under a post | Pass, hidden. A post with "View more comments" did not come up again after the fix; e2e covers it |
+| Share icon, when switched on | Same opacity as Like and Comment; compared by style only |
+| Facebook's own font | Pass on Linux; not checked on Windows |
+
 ### 2026-12-22, build 1.1.1 (Chromium via agent-browser, English)
 
 | # | Result | Notes |

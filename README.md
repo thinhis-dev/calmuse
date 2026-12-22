@@ -6,7 +6,7 @@ A Chrome extension that turns Facebook's feed into a calm page you read like a b
   dividers. Facebook's logo, top bar, cards, profile pictures and counts are gone.
 - **Aa reading controls.** Choose the font, text size, line spacing, line width and
   theme. Five book fonts are included, all with Vietnamese letters, or use any font
-  installed on your computer.
+  installed on your computer, or keep Facebook's own.
 - **Warm in light and dark.** Cream paper by day, dark brown with soft tan text at night.
 - **A small menu.** All, Friends, Favourites, Groups, Pages, Saved and Messenger, plus a
   refresh button. Press J or K to jump between posts.
