@@ -44,7 +44,7 @@ structure, known labels and safe URL parts. Names become `Person`, text becomes
 - A feed unit (ads, shelves): change the detector, and add the fixture to
   `tests/detectors.test.ts` with the expected verdict, plus `tests/feed-filter.test.ts`
   or the fake feed in `e2e/fake-facebook.ts` when the scroll behavior matters.
-- The reading page looks like normal Facebook again: check `FEED_COLUMN`, `TAB_BAR` and
+- The reading page looks like normal Facebook again: check `TAB_BAR` and
   `LAYOUT_HIDE_SELECTORS` in `selectors.ts` and the column rules in `src/content/styles/reading.css`
   against the "Reading layout" facts in the recon file. Until it is fixed, users can turn the
   page off in the popup.

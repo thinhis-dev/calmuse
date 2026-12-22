@@ -14,6 +14,8 @@ A Chrome extension that turns Facebook's feed into a calm page you read like a b
   another feed, the last one you used, or Facebook's own Home.
 - **No ads or suggestions in the feed.** Sponsored posts, right-column ads, Reels boxes
   and "People you may know" are hidden, along with Stories, the post box and Share buttons.
+- **One video, not a hundred.** A video you open from the feed plays. Scroll to the next one
+  and Calmuse asks first; "Back to feed" returns you to the post you were reading.
 - **Blocked sections.** Reels, Marketplace, Gaming and Watch show a quiet screen with
   "Back to feed" and "Continue anyway".
 - **Popup.** Every switch applies at once, without reloading. The reading page can be

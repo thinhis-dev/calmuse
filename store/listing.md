@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Version 1.0.0 is live since 2026-12-22; the text below is for 1.1.0: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
+Version 1.0.0 is live since 2026-12-22; the text below is for 1.1.1: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
 
 Extension ID: `elmgkffgjkeamalglpchfejffhplilnf`
 
@@ -39,6 +39,7 @@ so changing it needs a new version):
 >   Home? Choose it in the popup.
 > • Hides sponsored posts, right-column ads, Reels boxes and "People you may know".
 > • Hides Stories, the post box, notifications and Share buttons.
+> • Plays the video you open, then asks before the next one, so one clip stays one clip.
 > • Shows a quiet screen instead of Reels, Marketplace, Gaming and Watch, with
 >   "Back to feed" and "Continue anyway".
 >

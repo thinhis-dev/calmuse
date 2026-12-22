@@ -27,7 +27,9 @@ each decision to the console with the prefix `[calmuse]`.
 | 7 | Share buttons are hidden | On any post |
 | 8 | Messenger opens the full page | Use the menu, and the Messenger button on another page: `/messages/` opens, no chat popup |
 | 9 | Blocked pages | Open `/reel/`, `/reels/`, `/marketplace`, `/gaming`, `/watch`: the Calmuse screen shows, video is paused, focus is on "Back to feed", keys do not reach the page |
-| 10 | Interstitial buttons | "Back to feed" opens the feed; "Continue anyway" shows the page until you leave it |
+| 10 | Interstitial buttons | "Back to feed" returns to the same post when the feed is still loaded, and opens the feed otherwise; "Continue anyway" shows the page until you leave it |
+| 21 | One video | Open a reel from the feed: it plays. Scroll to the next: Calmuse asks. "Watch this one" allows only that one |
+| 22 | Photo viewer | Caption and comments show on the right, and the page does not scroll below the photo |
 | 11 | Popup switches apply without a reload | Flip each switch and each Hide rule with a Facebook tab open |
 | 12 | Settings persist | Close and reopen Chrome; the popup shows the same values |
 | 13 | Facebook settings link | Opens `/settings` in the Facebook tab |
@@ -40,6 +42,17 @@ each decision to the console with the prefix `[calmuse]`.
 | 20 | Open and close a post and a photo | The text keeps the reading font, the Calmuse controls step aside, and closing returns to the same place |
 
 ## Results
+
+### 2026-12-22, build 1.1.1 (Chromium via agent-browser, English)
+
+| # | Result | Notes |
+|---|---|---|
+| 10 | Pass | The post came back at the same place on screen (111 px from the top before and after) |
+| 21 | Pass | Opened, scrolled with the wheel, asked at the next reel. "Watch this one" in e2e and unit tests only |
+| 22 | Pass, cause of the gap not found | Panel back at 360 px. Empty space below a photo was reported by a user but not reproduced in 12 tries; the page behind a viewer is now locked |
+
+Also measured live: post text, "See more" and headings at 20 px, group post authors at 17 px, and the video
+tooltip in both themes.
 
 ### 2026-12-22, build 1.1.0 (Chromium via agent-browser, English, light system theme)
 

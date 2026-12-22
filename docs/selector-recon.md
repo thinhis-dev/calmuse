@@ -81,6 +81,14 @@ All controls carry English `aria-label`s:
   `aria-hidden="true"` ancestor. Going to Groups removes the feed.
 - Group posts carry `data-ad-rendering-role="story_message"` as well (the older `post-group`
   fixture does not).
+- The photo and reel viewers are a `role="dialog"` that holds its own `main` and a `complementary` panel
+  (caption and comments). They fill the window exactly; the page behind them has no height of its own.
+- Opening a reel pushes one history entry, and every next reel **replaces** it, so one step back is the feed.
+  `/reel/?s=tab` and `/watch/` turn themselves into `/reel/<id>` after loading.
+- Post text is 15 px on spans nested inside `[dir="auto"]` in some posts and inherited in others. Posts on a
+  colored background have no `[dir="auto"]` and set their size inline.
+- Facebook shortens the page above the viewport when it returns to the feed, so compare a post's place on
+  screen, not `scrollY`.
 - The author's picture is an `svg` with a `mask`, in a box beside the heading.
 - Like, Comment and Share are icons only; their text is just the count.
 - Facebook's policy allows fonts from `data:`, its own hosts and `fonts.gstatic.com`. Extension
