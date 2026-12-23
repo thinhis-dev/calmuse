@@ -78,6 +78,21 @@ describe('initPopup', () => {
     });
   });
 
+  it('takes no input until the stored settings are in the form', async () => {
+    const main = document.querySelector('main')!;
+    const get = chrome.storage.sync.get.bind(chrome.storage.sync) as () => Promise<unknown>;
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    Object.assign(chrome.storage.sync, { get: async (...args: []) => (await gate, get(...args)) });
+    const ready = initPopup();
+    await Promise.resolve();
+    expect(main.hasAttribute('inert')).toBe(true);
+    release();
+    await ready;
+    expect(main.hasAttribute('inert')).toBe(false);
+    expect(input('input[name="theme"][value="light"]').checked).toBe(true);
+  });
+
   it('loads settings, saves a change and follows changes made elsewhere', async () => {
     await initPopup();
     expect(document.getElementById('version')!.textContent).toBe('v1.2.3');

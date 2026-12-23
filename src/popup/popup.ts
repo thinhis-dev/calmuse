@@ -173,4 +173,7 @@ export async function initPopup(doc: Document = document): Promise<void> {
   doc.getElementById('log-out')?.addEventListener('click', () => void logOut(status));
   const reportStatus = doc.getElementById('report-status')!;
   doc.getElementById('report-problem')?.addEventListener('click', () => void reportProblem(reportStatus));
+
+  // The page starts inert: a change made before this point would be overwritten and never saved.
+  doc.querySelector('main')?.removeAttribute('inert');
 }

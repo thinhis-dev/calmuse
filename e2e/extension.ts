@@ -56,7 +56,8 @@ export const test = base.extend<{ context: BrowserContext; page: Page; extension
     await use(async () => {
       const popup = await context.newPage();
       await popup.goto(`chrome-extension://${extensionId}/popup/index.html`);
-      await popup.locator('#hide-rules input').first().waitFor({ state: 'attached' });
+      // The popup takes no input until the stored settings are in the form.
+      await popup.locator('main:not([inert])').waitFor();
       return popup;
     });
   },
