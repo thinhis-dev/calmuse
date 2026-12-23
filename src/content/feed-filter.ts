@@ -94,7 +94,7 @@ export class FeedFilter {
   /** In debug mode, log every decision and any shelf Calmuse does not recognize (a likely miss). */
   private report(marker: Element, rule: FeedRule | null): void {
     if (!this.settings.debug) return;
-    const position = marker.getAttribute('aria-posinset');
+    const position = marker.getAttribute('aria-posinset') ?? '(no position)';
     if (rule) log.debug(`unit ${position}: ${rule}`);
     // Only shelves: a post's heading is its author's name, which must never be logged.
     else if (!isPost(marker) && shelfTitle(marker)) log.warn(`unit ${position}: unrecognized shelf "${shelfTitle(marker)}" (possible miss)`);

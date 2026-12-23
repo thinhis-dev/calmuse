@@ -20,10 +20,10 @@ export const STATIC_HIDE_SELECTORS: Readonly<Partial<Record<HideRule, readonly s
   logo: ['[role="banner"] a[aria-label="Facebook"]'],
   composer: [
     // On Facebook's own Home the whole card is a labelled region, with a heading for screen readers.
-    '[role="main"] [role="region"]:has([aria-label="Live video"]):has([aria-label="Photo/video"]):not(:has([aria-posinset]))',
+    '[role="main"] [role="region"]:has([aria-label="Live video"]):has([aria-label="Photo/video"]):not(:has([data-focus="feed_story"]))',
     // The composer card has no label of its own: match the card by its buttons, and
     // never a container that also holds feed units, Stories or post headings.
-    '[role="main"] div:has([aria-label="Live video"]):has([aria-label="Photo/video"]):not(:has([aria-posinset], [role="region"], h3, h4))',
+    '[role="main"] div:has([aria-label="Live video"]):has([aria-label="Photo/video"]):not(:has([data-focus="feed_story"], [role="region"], h3, h4))',
   ],
   stories: [
     '[role="region"][aria-label="Stories"]',
@@ -35,8 +35,12 @@ export const STATIC_HIDE_SELECTORS: Readonly<Partial<Record<HideRule, readonly s
   sponsored: ['[role="complementary"] section:has([aria-label$="sponsored content"])'],
 };
 
-/** The feed has no [role="feed"]: each unit contains one of these. */
-export const FEED_STORY = '[aria-posinset][data-focus="feed_story"]';
+/**
+ * The feed has no [role="feed"]: each unit contains one of these. Do not add
+ * `aria-posinset`: Facebook leaves it out for some accounts. A post opened over the
+ * feed is not a unit, so dialogs are excluded.
+ */
+export const FEED_STORY = '[data-focus="feed_story"]:not([role="dialog"] *)';
 export const MAIN = '[role="main"]';
 
 /** A unit whose content is loaded (virtualized units are emptied far from view). */

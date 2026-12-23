@@ -110,8 +110,13 @@ All controls carry English `aria-label`s:
 ## Feed
 
 - **There is no `[role="feed"]` any more.** Each feed unit contains
-  `div[aria-posinset][data-focus="feed_story"]`. The unit is the child of the list
-  container (the lowest common ancestor of all `aria-posinset` nodes).
+  `div[data-focus="feed_story"]`. The unit is the child of the list
+  container (the lowest common ancestor of all these nodes).
+- **`aria-posinset` is not always there (found 2026-12-23).** Every unit had it in the
+  2026-12-21 and 2026-12-22 sessions. The page source of a session in Chrome 158 on macOS
+  (British English) has none, and screenshots of its loaded All feed and Home show every rule that
+  needed it failing: ads, shelves, pictures, counts and page width. Nothing in the source ties it to
+  macOS, so treat it as a Facebook variant that can reach any account. Never select on it.
 - The feed is virtualized: units far from the viewport stay in the DOM but are
   emptied (height under 50 px, no `h3`/`h4`), and units far above are removed for
   good. Detectors must run again when a unit is filled.
@@ -147,6 +152,8 @@ All controls carry English `aria-label`s:
   are judged, so shelves never count as ads.
 - Fixtures: `ad-in-feed`, `ad-in-feed-carousel`, `ad-in-feed-message` (SVG label, main
   feed) and `ad-in-feed-text-label` (shuffled-text label, Friends feed).
+- `ad-in-feed-no-position` is from the 2026-12-23 page source, before Facebook's scripts ran. The
+  tracking-link signal holds there too.
 
 ## Theme
 

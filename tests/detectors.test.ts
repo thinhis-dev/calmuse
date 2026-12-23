@@ -20,6 +20,7 @@ describe('detect (live fixtures, 2026-12-21)', () => {
     ['ad-in-feed-carousel', 'sponsored'],
     ['ad-in-feed-message', 'sponsored'],
     ['ad-in-feed-text-label', 'sponsored'],
+    ['ad-in-feed-no-position', 'sponsored'],
     ['post-friends-feed', null],
     ['post-friend', null],
     ['post-group', null],

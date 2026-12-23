@@ -122,6 +122,20 @@ describe('reading layout', () => {
     }
   });
 
+  it('hides pictures and counts when Facebook leaves out aria-posinset, but not in an opened post', () => {
+    for (const el of document.querySelectorAll('[aria-posinset]')) el.removeAttribute('aria-posinset');
+    const count = '[aria-label^="Comment on "] span[dir="auto"]';
+    const story = $(`[data-focus="feed_story"]:has(${count})`)!;
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    dialog.append(story.cloneNode(true));
+    document.body.append(dialog);
+    applySettings({ ...DEFAULT_SETTINGS }, PAGE);
+    expect(hidden(story.querySelector(count))).toBe(true);
+    expect(hidden($('[data-focus="feed_story"] svg:has(> mask)'))).toBe(true);
+    expect(hidden(dialog.querySelector(count))).toBe(false);
+  });
+
   it('keeps the Like and Comment buttons usable', () => {
     applySettings({ ...DEFAULT_SETTINGS }, PAGE);
     expect(hidden($('[role="main"] [aria-label^="React with Like"]'))).toBe(false);

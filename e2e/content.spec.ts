@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, FB, test } from './extension.ts';
-import { fixture } from './fake-facebook.ts';
+import { FEED_UNITS, feedPage, fixture } from './fake-facebook.ts';
 
 const FEED = `${FB}/?filter=all&sk=h_chr`;
 
@@ -53,6 +53,21 @@ test.describe('feed filter', () => {
     await settings.getByText('Hide', { exact: true }).click();
     await settings.getByRole('switch', { name: 'Stories' }).click();
     await expect(page.locator('#shelf')).toBeVisible();
+  });
+
+  test('works on the feed that has no aria-posinset', async ({ page }) => {
+    const html = feedPage([...FEED_UNITS, 'ad-in-feed-no-position']).replace(/ aria-posinset="\d+"/g, '');
+    await page.route(FEED, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+    await page.goto(FEED);
+    for (const name of ['reels-shelf', 'pymk-shelf', 'ad-in-feed', 'ad-in-feed-carousel', 'ad-in-feed-text-label', 'ad-in-feed-no-position']) {
+      await expect(page.locator(`.unit[data-name="${name}"]`), name).toBeHidden();
+    }
+    const post = page.locator('.unit[data-name="post-friend"]');
+    await expect(post).toBeVisible();
+    await expect(post.locator('svg:has(> mask)').first()).toBeHidden();
+    // The reading page's own width and background, not Facebook's column.
+    const [width, expected] = await page.locator('.feed-list').evaluate((el) => [el.getBoundingClientRect().width, Math.max(innerWidth * 0.48, 560)]);
+    expect(width).toBeCloseTo(expected!, 0);
   });
 
   test('hides shelves and ads, keeps posts, and catches units added while scrolling', async ({ page }) => {

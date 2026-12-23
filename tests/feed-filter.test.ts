@@ -98,6 +98,25 @@ describe('FeedFilter', () => {
     warn.mockRestore();
   });
 
+  it('hides the same units when Facebook leaves out aria-posinset', () => {
+    mountFeed([...UNITS, 'ad-in-feed-no-position']);
+    for (const el of document.querySelectorAll('[aria-posinset]')) el.removeAttribute('aria-posinset');
+    new FeedFilter(settings()).scan();
+    expect(hiddenNames()).toEqual([
+      'reels-shelf:reelsShelf',
+      'ad-in-feed:sponsored',
+      'pymk-shelf:peopleYouMayKnow',
+      'ad-in-feed-carousel:sponsored',
+      'ad-in-feed-no-position:sponsored',
+    ]);
+  });
+
+  it('leaves a post opened in a dialog alone', () => {
+    document.body.innerHTML = `<div role="dialog"><div role="main">${fixture('ad-in-feed')}${fixture('post-friend')}</div></div>`;
+    new FeedFilter(settings()).scan();
+    expect(document.querySelector(`[${ATTR_HIDDEN}]`)).toBeNull();
+  });
+
   it('does nothing before the main column exists', () => {
     document.body.innerHTML = '';
     expect(() => new FeedFilter(settings()).scan()).not.toThrow();
