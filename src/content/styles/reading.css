@@ -30,9 +30,10 @@ html[data-cm-reading] [role="main"]:not(:has([role="main"]), [role="dialog"] *) 
   margin-inline: auto !important;
 }
 
-/* Posts are separated by a thin line, not cards. */
+/* Posts are separated by a thin line, not cards. Facebook already leaves 24 px between the
+   line and the name below it; the padding makes the space above the line match. */
 html[data-cm-reading] [data-focus="feed_story"] {
-  padding-block: 20px 24px;
+  padding-block: 0 12px;
   border-block-end: 1px solid var(--cm-divider);
 }
 
@@ -125,9 +126,10 @@ html[data-cm-reading] [data-focus="feed_story"] div:has(> div:first-child > span
   margin-inline-start: -8px;
 }
 
-/* Space between who and what. Padding, because a margin would collapse into the header's. */
-html[data-cm-reading] [data-focus="feed_story"] [data-ad-rendering-role="story_message"] {
-  padding-block-start: 12px !important;
+/* The post menu is as tall as the picture that is now hidden. Its 8 px of padding overhang
+   the row, so the name sets the height and the text follows 12 px below it. */
+html[data-cm-reading] [data-focus="feed_story"] div:has(> div > [role="button"][aria-label^="Actions for this post by "]) {
+  margin-block: -8px !important;
 }
 
 /* The time keeps Facebook's size, so the two share a baseline instead of a top edge. */

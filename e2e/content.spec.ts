@@ -332,6 +332,23 @@ test.describe('reading layout', () => {
     expect(wrapped.x).toBeCloseTo(longName.x, 0);
   });
 
+  test('the post menu does not push the text away from the name', async ({ page }) => {
+    await page.goto(FEED);
+    // Facebook's sizes for this row, measured live: 12 px around it and a 36 px menu.
+    await page.evaluate(() => {
+      document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe">
+        <div style="display:flex;align-items:flex-start;padding-top:12px;margin-bottom:12px">
+          <div style="flex:1"><span dir="ltr"><h4 class="name" style="margin:0">Author</h4></span></div>
+          <div style="display:flex;padding:8px 0"><div style="display:flex"><div class="menu" role="button" aria-label="Actions for this post by Person" style="width:20px;height:20px"></div></div></div>
+        </div>
+        <div data-ad-rendering-role="story_message"><span dir="auto">Post</span></div></div>`);
+    });
+    const box = async (s: string) => (await page.locator(`#probe ${s}`).boundingBox())!;
+    const [name, menu, text] = [await box('.name'), await box('.menu'), await box('[data-ad-rendering-role="story_message"]')];
+    expect(Math.abs(text.y - (name.y + name.height) - 12)).toBeLessThan(1);
+    expect(Math.abs(menu.y + menu.height / 2 - (name.y + name.height / 2))).toBeLessThan(1);
+  });
+
   test('tooltips over a video are readable in both themes', async ({ page }) => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
