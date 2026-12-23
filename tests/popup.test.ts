@@ -119,4 +119,26 @@ describe('initPopup', () => {
     await vi.waitFor(() => expect(document.getElementById('status')!.textContent).toBe('The "Log out" item was not found.'));
     expect(sendMessage).toHaveBeenCalledWith(7, { type: 'logout' });
   });
+
+  it('opens the report panel in the active Facebook tab, and explains when it cannot', async () => {
+    const close = vi.spyOn(window, 'close').mockImplementation(() => {});
+    const status = () => document.getElementById('report-status')!.textContent;
+    const sendMessage = vi.fn(async () => ({ ok: true }));
+    Object.assign(chrome.tabs, { sendMessage });
+    await initPopup();
+    const button = document.getElementById('report-problem')!;
+    button.click();
+    await vi.waitFor(() => expect(status()).toContain('Open the Facebook page'));
+    expect(sendMessage).not.toHaveBeenCalled();
+
+    (chrome.tabs.query as ReturnType<typeof vi.fn>).mockResolvedValue([{ id: 7, url: 'https://www.facebook.com/' }]);
+    button.click();
+    await vi.waitFor(() => expect(close).toHaveBeenCalled());
+    expect(sendMessage).toHaveBeenCalledWith(7, { type: 'report' });
+
+    sendMessage.mockRejectedValue(new Error('no receiver'));
+    button.click();
+    await vi.waitFor(() => expect(status()).toContain('Reload the Facebook tab'));
+    close.mockRestore();
+  });
 });

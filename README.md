@@ -21,6 +21,9 @@ A Chrome extension that turns Facebook's feed into a calm page you read like a b
 - **Popup.** Every switch applies at once, without reloading. The reading page can be
   turned off there. It also links to Facebook's settings and has a Log out button (the
   account menu is hidden).
+- **Report a problem.** If an ad leaks through or a post goes missing, click the button in the
+  popup, then click the spot. Calmuse writes a report without names, text or photos, for you to
+  read, copy or save. It never sends it.
 
 The reading page applies to Home feeds. Other Facebook pages get the warm colors and a
 reduced top bar.
@@ -64,9 +67,10 @@ Layout:
 - `src/content/`: the content script. `early.ts` is the entry; it runs at
   `document_start` so nothing flashes. `selectors.ts` holds every Facebook selector.
   `shell.ts` is the menu and Aa panel; `styles/reading.css` is the page.
+  `report.ts` builds a problem report; `reporter.ts` is its panel.
 - `src/popup/`: the settings popup.
 - `public/fonts/`: the bundled fonts and their licenses (SIL Open Font License).
-- `src/shared/`: settings and URL helpers used by both.
+- `src/shared/`: settings and URL helpers used by both, and the rules that remove personal data.
 - `scripts/`: build, zip, fixture capture and sanitizing, icon rendering.
 - `tests/fixtures/`: sanitized Facebook markup captured from the live site.
 

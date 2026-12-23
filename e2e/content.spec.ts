@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, FB, test } from './extension.ts';
 import { FEED_UNITS, feedPage, fixture } from './fake-facebook.ts';
@@ -359,5 +360,79 @@ test.describe('reading layout', () => {
     await expect(page.locator('html')).toHaveAttribute('data-cm-theme', 'light');
     await expect(page.locator('html')).not.toHaveAttribute('data-cm-reading');
     await expect(page.locator('#calmuse-shell')).toHaveCount(0);
+  });
+});
+
+test.describe('problem report', () => {
+  /** Opens the panel the way the popup button does. A real popup is not a tab; here it is, so it cannot be the active one. */
+  async function openReporter(page: Page, popup: () => Promise<Page>) {
+    const p = await popup();
+    await p.evaluate(async (url) => {
+      const [tab] = await chrome.tabs.query({ url });
+      await chrome.tabs.sendMessage(tab!.id!, { type: 'report' });
+    }, 'https://*.facebook.com/*');
+    await p.close();
+    await page.bringToFront();
+    await expect(page.getByRole('dialog', { name: 'Report a problem' })).toBeVisible();
+  }
+  const readReport = async (page: Page) => JSON.parse(await page.getByRole('textbox', { name: 'Report', exact: true }).inputValue());
+
+  test('a leaked ad is picked with one click that does not reach the page, then saved', async ({ page, popup }) => {
+    // A feed Calmuse does not recognize at all: the case a report is for.
+    const html = feedPage(['post-friend', 'ad-in-feed']).replaceAll('data-focus="feed_story"', '');
+    await page.route(FEED, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
+    await page.goto(FEED);
+    await openReporter(page, popup);
+    await page.getByRole('button', { name: 'Something should be hidden' }).click();
+
+    const author = page.locator('.unit[data-name="ad-in-feed"] h4 a').first();
+    await author.scrollIntoViewIfNeeded();
+    const box = (await author.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    expect(page.url()).toBe(FEED);
+
+    const report = await readReport(page);
+    expect(report.problem).toBe('shouldBeHidden');
+    expect(report.hooks['[data-focus="feed_story"]']).toBe('0 on page, 0 in picked');
+    expect(report.picked).toMatchObject({ hiddenBy: 'not hidden by the feed filter' });
+    // The whole ad is picked, not only its header.
+    expect(report.html.picked).toContain('Comment on Person');
+    expect(report.picked).toMatchObject({ decision: 'sponsored', adLinkFound: true });
+    await page.getByRole('button', { name: 'Larger area' }).click();
+    expect((await readReport(page)).html.picked.length).toBeGreaterThan(report.html.picked.length);
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save file' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/^calmuse-report-[\d-]+\.txt$/);
+    expect(JSON.parse(readFileSync(await file.path(), 'utf8')).calmuseReport).toBe(1);
+  });
+
+  test('hidden posts come back while picking, and hide again afterwards', async ({ page, popup }) => {
+    await page.goto(FEED);
+    const ad = page.locator('.unit[data-name="ad-in-feed"]');
+    await expect(ad).toBeHidden();
+    await openReporter(page, popup);
+    await page.getByRole('button', { name: 'Something should not be hidden' }).click();
+    await expect(ad).toBeVisible();
+    const heading = ad.locator('h4').first();
+    await heading.scrollIntoViewIfNeeded();
+    const box = (await heading.boundingBox())!;
+    await page.mouse.click(box.x + 5, box.y + 5);
+    expect((await readReport(page)).picked).toMatchObject({ decision: 'sponsored', hiddenBy: 'sponsored' });
+    await expect(ad).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#calmuse-report')).toHaveCount(0);
+  });
+
+  test('a broken page is reported without picking, and can be copied', async ({ page, popup, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(FEED);
+    await openReporter(page, popup);
+    await page.getByRole('button', { name: 'The page looks broken' }).click();
+    await expect(page.getByRole('button', { name: 'Larger area' })).toBeHidden();
+    await page.getByRole('button', { name: 'Copy' }).click();
+    await expect(page.getByText('Copied.')).toBeVisible();
+    expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).problem).toBe('pageBroken');
   });
 });

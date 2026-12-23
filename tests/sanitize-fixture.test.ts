@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeFixture, sanitizeHref } from '../scripts/sanitize-fixture.ts';
+import { sanitizeFixture } from '../scripts/sanitize-fixture.ts';
+import { sanitizeHref } from '../src/shared/sanitize.ts';
 
 describe('sanitizeFixture', () => {
   it('replaces names and unknown text, keeps interface strings and counts', () => {

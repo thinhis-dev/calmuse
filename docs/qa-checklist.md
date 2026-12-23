@@ -40,6 +40,7 @@ each decision to the console with the prefix `[calmuse]`.
 | 18 | Aa panel | Font, own font, size, spacing, width and theme apply at once and survive a reload |
 | 19 | Menu, refresh and keys | Each menu item opens its page; refresh loads new posts from the top; J and K jump between posts, and do nothing while typing |
 | 20 | Open and close a post and a photo | The text keeps the reading font, the Calmuse controls step aside, and closing returns to the same place |
+| 23 | Problem report | Report an ad or any post: one click picks the whole post and does not open it. Read the report: no names, text or IDs. Copy and Save file both work |
 
 ## Results
 

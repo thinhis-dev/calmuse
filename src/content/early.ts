@@ -15,9 +15,10 @@ import { FeedFilter } from './feed-filter.ts';
 import { FeedPage } from './feed-page.ts';
 import { HomeFeedRedirect } from './home-feed.ts';
 import { Interstitial } from './interstitial.ts';
-import { log } from './log.ts';
+import { log, remember } from './log.ts';
 import { interceptMessenger } from './messenger.ts';
 import { watchPostKeys } from './post-keys.ts';
+import { Reporter } from './reporter.ts';
 import { returnToReading } from './return-to-reading.ts';
 import { watchRoute } from './router.ts';
 import { FEED_STORY } from './selectors.ts';
@@ -59,6 +60,7 @@ const shell = new Shell({
     location.reload();
   },
 });
+const reporter = new Reporter({ getSettings: () => settings, version: () => chrome.runtime.getManifest().version, restorePage: apply });
 const syncShell = () => shell.update(settings, new URL(location.href), settings.readingLayout && onFeed);
 syncShell();
 
@@ -111,8 +113,18 @@ watchDom(() => {
   homeFeed.syncHomeTab();
 });
 
+// Calmuse's own crashes, for a problem report. Errors in Facebook's scripts are not ours to keep.
+window.addEventListener('error', (event) => {
+  if (event.filename.startsWith('chrome-extension://')) remember('crash:', event.message);
+});
+
 chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
   if (!isCalmuseMessage(message)) return false;
+  if (message.type === 'report') {
+    reporter.open();
+    sendResponse({ ok: true });
+    return false;
+  }
   logOut().then(sendResponse, (e: unknown) => sendResponse({ ok: false, reason: String(e) }));
   return true; // The response is sent asynchronously.
 });

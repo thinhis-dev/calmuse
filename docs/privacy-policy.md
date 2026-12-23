@@ -1,6 +1,6 @@
 # Calmuse privacy policy
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 Calmuse is a Chrome extension that changes how facebook.com looks in your browser.
 It does not collect, sell or share any data.
@@ -18,6 +18,16 @@ It does not collect, sell or share any data.
 
 Calmuse does not store or read your posts, messages, contacts, account details or
 browsing history.
+
+## Problem reports
+
+When you click **Report a problem**, Calmuse builds a report about the page you are on and shows
+it to you. It holds your Calmuse settings, your browser version, language and window size, how
+many elements each Calmuse rule matches, and the structure of the post you clicked and of one
+other post near it. Names, post text, photos, IDs and links to people are replaced first.
+
+This is automatic and can miss something, so read the report before you share it. Calmuse does not
+keep or send it: it leaves your browser only if you copy or save it and share it yourself.
 
 ## What Calmuse sends
 

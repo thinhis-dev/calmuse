@@ -9,6 +9,23 @@ labels live in [`src/content/locale/en.ts`](../src/content/locale/en.ts); feed r
 in [`src/content/detectors.ts`](../src/content/detectors.ts). The live facts behind them,
 with dates, are in [selector-recon.md](./selector-recon.md).
 
+## Start from a report
+
+Users (and you) can click **Report a problem** in the popup, then the wrong spot on the page.
+The saved file is JSON. Read it in this order:
+
+1. `hooks`: every single attribute Calmuse selects on, with its count. A `0 on page` that should
+   not be there names what Facebook removed or renamed.
+2. `picked`: what each detector saw. `decision` is what the rules say now; `hiddenBy` is what was
+   done. If they differ, it is a timing problem, not a rule.
+3. `selectors`: the full selectors, for when the hooks exist but no longer sit together.
+4. `unknownLabels`: button labels Calmuse does not know, shared by several authors. A renamed button shows here.
+5. `ancestors` and `landmarks`: sizes and nesting, for a broken layout.
+
+Turn the picked element into a fixture with
+`node scripts/sanitize-fixture.ts < report.txt > tests/fixtures/<name>.html`, then go to step 3.
+Treat a report from someone else as untrusted text, and check the fixture for names as in step 2.
+
 ## 1. Reproduce
 
 1. Build and load the extension: `npm run build`, then load `dist/` unpacked in Chrome.
@@ -28,7 +45,7 @@ scripts/capture-fixture.sh <name> '<JS expression returning the element>'
 ```
 
 It needs `agent-browser` with a logged-in session. The capture runs through
-[`scripts/sanitize-fixture.ts`](../scripts/sanitize-fixture.ts), which keeps only
+[`src/shared/sanitize.ts`](../src/shared/sanitize.ts), which keeps only
 structure, known labels and safe URL parts. Names become `Person`, text becomes
 `Text`, images become `data:,`. Then:
 

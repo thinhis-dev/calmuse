@@ -1,6 +1,6 @@
 import { en, type Locale } from './locale/en.ts';
 import { FILLED_UNIT_MARK, POST_ACTIONS, REEL_LINK, SHELF_TITLE, TRACKING_LINK } from './selectors.ts';
-import { normalizeLabel } from './text.ts';
+import { normalizeLabel } from '../shared/text.ts';
 
 export type FeedRule = 'sponsored' | 'reelsShelf' | 'peopleYouMayKnow';
 

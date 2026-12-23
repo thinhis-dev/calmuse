@@ -8,6 +8,7 @@ export const SETTINGS_PATH = '/settings';
 /** `www` redirects to `web` in some regions; Facebook sends the visitor to the right host. */
 export const FACEBOOK_ORIGIN = 'https://www.facebook.com';
 export const FACEBOOK_URL_PATTERN = 'https://*.facebook.com/*';
+export const ISSUES_URL = 'https://github.com/thinhis-dev/calmuse/issues';
 
 export function feedPath(filter: FeedFilter): string {
   return `/?filter=${filter}&sk=${CHRONOLOGICAL_SK}`;

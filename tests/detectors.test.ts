@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { detect, isFilled, isSponsoredPost, untaggedTrackingLink, unitSignature } from '../src/content/detectors.ts';
-import { normalizeLabel } from '../src/content/text.ts';
+import { normalizeLabel } from '../src/shared/text.ts';
 import { fixtureElement } from './helpers/fixtures.ts';
 
 describe('normalizeLabel', () => {

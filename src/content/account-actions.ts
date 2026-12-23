@@ -2,7 +2,7 @@ import type { LogoutResult } from '../shared/messages.ts';
 import { showAttribute } from './apply-settings.ts';
 import { en, type Locale } from './locale/en.ts';
 import { ACCOUNT_BUTTON, ACCOUNT_DIALOG, MENU_ITEM } from './selectors.ts';
-import { normalizeLabel } from './text.ts';
+import { normalizeLabel } from '../shared/text.ts';
 
 const ACCOUNT_MENU_ATTR = showAttribute('accountMenu');
 

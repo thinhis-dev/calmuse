@@ -1,8 +1,11 @@
 import type { Settings } from '../shared/settings.ts';
 import { ATTR_HIDDEN } from './apply-settings.ts';
 import { detect, isFilled, isPost, shelfTitle, unitSignature, type FeedRule } from './detectors.ts';
-import { log } from './log.ts';
+import { log, remember } from './log.ts';
 import { FEED_STORY, MAIN } from './selectors.ts';
+
+/** A scan this long can make scrolling stutter, so a problem report mentions it. */
+const SLOW_SCAN_MS = 50;
 
 interface Verdict {
   signature: string;
@@ -71,6 +74,7 @@ export class FeedFilter {
       if (!this.enabled(rule)) el.removeAttribute(ATTR_HIDDEN);
     }
     const ms = performance.now() - started;
+    if (ms > SLOW_SCAN_MS) remember('slow feed scan');
     if (this.settings.debug && ms > 4) log.debug(`feed scan took ${ms.toFixed(1)} ms for ${markers.length} units`);
   }
 

@@ -139,6 +139,21 @@ async function logOut(status: HTMLElement): Promise<void> {
   }
 }
 
+/** Opens the report panel on the Facebook page, where the problem can be clicked. */
+async function reportProblem(status: HTMLElement): Promise<void> {
+  const tab = await activeTab();
+  if (tab?.id === undefined || !isFacebookUrl(tab.url)) {
+    status.textContent = 'Open the Facebook page with the problem, then click this again.';
+    return;
+  }
+  try {
+    await chrome.tabs.sendMessage(tab.id, { type: 'report' });
+    window.close();
+  } catch {
+    status.textContent = 'Could not reach the page. Reload the Facebook tab and try again.';
+  }
+}
+
 export async function initPopup(doc: Document = document): Promise<void> {
   renderHideRules(doc.getElementById('hide-rules')!);
   const version = doc.getElementById('version');
@@ -156,4 +171,6 @@ export async function initPopup(doc: Document = document): Promise<void> {
   const status = doc.getElementById('status')!;
   doc.getElementById('open-settings')?.addEventListener('click', () => void openSettings());
   doc.getElementById('log-out')?.addEventListener('click', () => void logOut(status));
+  const reportStatus = doc.getElementById('report-status')!;
+  doc.getElementById('report-problem')?.addEventListener('click', () => void reportProblem(reportStatus));
 }
