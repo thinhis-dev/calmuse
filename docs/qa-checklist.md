@@ -42,6 +42,7 @@ each decision to the console with the prefix `[calmuse]`.
 | 20 | Open and close a post and a photo | The text keeps the reading font, the Calmuse controls step aside, and closing returns to the same place |
 | 23 | Problem report | Report an ad or any post: one click picks the whole post and does not open it. Read the report: no names, text or IDs. Copy and Save file both work |
 | 24 | Post header | Names are smaller and muted, on one line with the time; a long name wraps with no dot before the time. The text sits close below, and the space above and below the line between posts looks the same. Check a friend post, a group post, a shared post and one with a verified badge |
+| 25 | Search on the reading page | Click the search box, then type: the menu and refresh are gone while results show, and come back after it closes |
 
 ## Results
 

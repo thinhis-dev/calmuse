@@ -275,6 +275,22 @@ test.describe('reading layout', () => {
     }
   });
 
+  test('the menu makes room for search results, and comes back after', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto(FEED);
+    const menu = page.getByRole('navigation', { name: 'Calmuse menu' });
+    const refresh = page.getByRole('button', { name: 'Refresh feed' });
+    const search = (open: boolean) => page.locator('[role="banner"] input[aria-label="Search Facebook"]').evaluate((el, value) => el.setAttribute('aria-expanded', value), String(open));
+    await expect(menu).toBeVisible();
+    await search(true);
+    await expect(menu).toBeHidden();
+    await expect(refresh).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Reading controls' })).toBeVisible();
+    await search(false);
+    await expect(menu).toBeVisible();
+    await expect(refresh).toBeVisible();
+  });
+
   test('a photo viewer keeps its side panel, and the page behind it does not scroll', async ({ page }) => {
     await page.goto(FEED);
     await expect(page.locator('.row > [role="complementary"]')).toBeHidden();

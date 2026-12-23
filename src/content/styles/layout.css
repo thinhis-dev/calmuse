@@ -20,6 +20,11 @@ html:has(:is([aria-hidden="true"], [hidden]) [role="main"] [data-focus="feed_sto
   display: none;
 }
 
+/* Search results open over the left side of the page, where the menu and refresh are. */
+html:has([role="banner"] input[role="combobox"][aria-label="Search Facebook"][aria-expanded="true"]) #calmuse-shell::part(left) {
+  display: none;
+}
+
 /* A full-screen photo or video viewer always fits the window, so the page behind it must not
    scroll: anything tall left over there would show as empty space below the photo. */
 html:has([hidden] [role="main"] [data-focus="feed_story"]):has([role="dialog"] [role="main"]) {

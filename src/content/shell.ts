@@ -50,7 +50,7 @@ const THEMES: readonly [Theme, string][] = [
 
 // Static markup only: nothing from the page or the settings is ever put into HTML.
 const TEMPLATE = `
-<div class="left">
+<div class="left" part="left">
   <div class="buttons">
     <button type="button" class="round" id="menu-button" aria-label="Menu" aria-controls="menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg></button>
     <button type="button" class="round" id="refresh" aria-label="Refresh feed" title="Refresh feed"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.700M16.5 2.5v3.5H13"/></svg></button>
