@@ -95,9 +95,13 @@ export const READING_HIDE_SELECTORS: readonly string[] = [
   `${FEED_STORY} [role="button"][aria-label^="Comment on "] span[dir="auto"]`,
   `${FEED_STORY} [role="button"][aria-label^="Share "] span[dir="auto"]`,
   // Comments under a post: everything after the buttons, with previews, "View more comments",
-  // the comment box, and on live videos a divider and a pinned comment. Hidden whole, so no link is left pointing at hidden comments. The
-  // row of buttons has no heading; anything larger that also holds the buttons is a post.
-  `${FEED_STORY} div:has([role="button"][aria-label^="Comment on "]):not(:has(h3, h4)) ~ div:is(:empty, :has([role="article"], form))`,
+  // the comment box, on live videos a divider and a pinned comment, and the notice that the
+  // author limited who can comment. Hidden whole, so no link is left pointing at hidden
+  // comments. Such a limited post has no Comment button, so Like marks the row too. The row
+  // has no heading; anything larger that also holds the buttons is a post. Inside the row,
+  // the parts beside Like hold a button or the reactions, which the notice never does.
+  // Shelves (the bare "Actions for this post") are left out: their "Remove <name>" is not a Like.
+  `${FEED_STORY}:not(:has([aria-label="Actions for this post"])) div:has([role="button"]:is([aria-label^="Comment on "], [aria-label^="React with "], [aria-label^="Remove "])):not(:has(h3, h4)) ~ div:is(:empty, :has([role="article"], form), :has([dir="auto"]):not([role="button"], :has([role="button"], [role="toolbar"])))`,
   `${FEED_STORY} [role="article"]`,
   `${FEED_STORY} form:has([contenteditable="true"])`,
 ];

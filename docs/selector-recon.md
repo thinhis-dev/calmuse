@@ -96,6 +96,9 @@ All controls carry English `aria-label`s:
   `role="article"` previews, "View more comments" (a button with no label) and the comment box.
 - On live videos the block after the buttons is split into siblings: an empty 1 px divider, the comment box, then
   the comments with "Pinned comment".
+- When the author limits who can comment (found 2026-12-23), the post has no Comment button. After the buttons come a
+  notice with an icon and "<author> limited who can comment on this post." (no label, button or `role="article"`),
+  then the usual comments block.
 - Messenger (`/messages/`) uses its own color variables: `--messenger-card-background`, `--mwp-header-background-color`,
   `--mwp-message-row-background` and `--chat-incoming-` / `--chat-outgoing-message-bubble-background-color`. Its search box
   is collapsed to an icon. It can cover the page with a PIN prompt; never answer it during QA.

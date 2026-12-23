@@ -136,6 +136,30 @@ describe('reading layout', () => {
     expect(hidden(dialog.querySelector(count))).toBe(false);
   });
 
+  it.each(['React with Like to', 'Remove Love from'])('hides the notice and the comments when the author limited who can comment (%s)', (like) => {
+    // No Comment button. The nesting is from a problem report of 2026-12-23.
+    $('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="limited"><div>
+      <div class="row"><div><div>
+        <div><div role="button" aria-label="${like} A's post"><i></i></div><div role="button" aria-label="React to A's post"><svg></svg></div></div>
+        <div><div role="button" aria-label="Share A's post, 483 shares"><i></i></div></div>
+        <div><span role="toolbar" aria-label="See who reacted to this"></span></div>
+      </div></div></div>
+      <div class="notice"><div></div><div><div><svg></svg></div><div><span dir="auto">A limited who can comment on this post.</span></div></div></div>
+      <div class="comments"><div></div><div><div role="button"><span dir="auto">View more comments</span></div></div>
+        <div><div role="article">A comment</div><div role="button"><span dir="auto">View 9 replies</span></div></div></div>
+    </div></div>`);
+    applySettings({ ...DEFAULT_SETTINGS, hide: { ...DEFAULT_SETTINGS.hide, shareButton: false } }, PAGE);
+    expect(['.notice', '.comments'].map((s) => hidden($(`#limited ${s}`)))).toEqual([true, true]);
+    for (const el of document.querySelectorAll('#limited .row [role="button"]')) expect(hidden(el), el.ariaLabel ?? '').toBe(false);
+  });
+
+  it('keeps "See all" in a "People you may know" shelf the reader switched on', () => {
+    mountPage(['pymk-shelf']);
+    applySettings({ ...DEFAULT_SETTINGS }, PAGE);
+    const seeAll = [...document.querySelectorAll('[data-focus="feed_story"] span')].find((e) => e.textContent === 'See all');
+    expect(hidden(seeAll ?? null)).toBe(false);
+  });
+
   it('keeps the Like and Comment buttons usable', () => {
     applySettings({ ...DEFAULT_SETTINGS }, PAGE);
     expect(hidden($('[role="main"] [aria-label^="React with Like"]'))).toBe(false);
