@@ -288,11 +288,11 @@ test.describe('reading layout', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
-  test('post text, "See more" and headings share the reading size, whatever Facebook nests inside', async ({ page }) => {
+  test('post text, "See more" and shelf titles share the reading size, whatever Facebook nests inside', async ({ page }) => {
     await page.goto(FEED);
     await page.evaluate(() => {
       document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe">
-        <h3><div dir="ltr" style="font-size:15px"><a>Group name</a></div></h3>
+        <h3><div style="font-size:15px"><a>Shelf title</a></div></h3>
         <a style="font-size:13px" href="/groups/1/user/2/">Author</a>
         <div data-ad-rendering-role="story_message">
           <span dir="auto"><div><span style="font-size:15px"><b>Body</b></span><div role="button" style="font-weight:600">See more</div></div></span>
@@ -300,8 +300,36 @@ test.describe('reading layout', () => {
         </div></div>`);
     });
     const size = (s: string) => page.locator(`#probe ${s}`).evaluate((el) => getComputedStyle(el).fontSize);
-    expect(await Promise.all(['h3 a', 'b', '[role="button"]', '[href*="/user/"]', '.colored'].map(size))).toEqual(['20px', '20px', '20px', '17px', '30px']);
+    expect(await Promise.all(['h3 a', 'b', '[role="button"]', '[href*="/user/"]', '.colored'].map(size))).toEqual(['20px', '20px', '20px', '15px', '30px']);
     expect(await page.locator('#probe [role="button"]').evaluate((el) => getComputedStyle(el).fontWeight)).toBe('400');
+  });
+
+  test('the name is quieter than the post and shares a line with the time until it is too long', async ({ page }) => {
+    await page.goto(FEED);
+    // The nesting of the header in the post-friend and post-group fixtures.
+    await page.evaluate(() => {
+      const header = (id: string, name: string) => `<div id="${id}" style="width:560px">
+        <div style="display:flex;flex-direction:column">
+          <div><span dir="ltr"><div><h4 style="font-weight:600"><span><a><b><span class="name">${name}</span></b></a></span></h4></div></span></div>
+          <div><span dir="ltr" style="font-size:13px;line-height:16px"><div><span class="time">an hour ago</span></div></span></div>
+        </div>
+        <div data-ad-rendering-role="story_message"><span dir="auto" class="text">Post</span></div></div>`;
+      document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', header('short', 'Author') + header('long', 'Author with a very long name '.repeat(4)));
+    });
+    const look = (s: string) => page.locator(s).evaluate((el) => {
+      const { fontSize, fontWeight, color } = getComputedStyle(el);
+      return { fontSize, fontWeight, color };
+    });
+    const secondary = 'rgb(102, 85, 63)';
+    expect(await look('#short .name')).toEqual({ fontSize: '15px', fontWeight: '500', color: secondary });
+    expect(await look('#short .text')).toEqual({ fontSize: '20px', fontWeight: '400', color: 'rgb(58, 46, 33)' });
+    const box = async (s: string) => (await page.locator(s).boundingBox())!;
+    const [name, time] = [await box('#short .name'), await box('#short .time')];
+    expect(time.x).toBeGreaterThan(name.x + name.width);
+    expect(time.y).toBeLessThan(name.y + name.height);
+    const [longName, wrapped] = [await box('#long .name'), await box('#long .time')];
+    expect(wrapped.y).toBeGreaterThanOrEqual(longName.y + longName.height - 1);
+    expect(wrapped.x).toBeCloseTo(longName.x, 0);
   });
 
   test('tooltips over a video are readable in both themes', async ({ page }) => {
@@ -352,7 +380,7 @@ test.describe('reading layout', () => {
     // An empty inline-block sits on the text baseline.
     const [author, time] = await page.locator('#probe i').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().bottom));
     expect(Math.abs(author! - time!)).toBeLessThan(0.6);
-    expect(await page.locator('#probe a span').evaluate((el) => getComputedStyle(el).fontSize)).toBe('17px');
+    expect(await page.locator('#probe a span').evaluate((el) => getComputedStyle(el).fontSize)).toBe('15px');
   });
 
   test('stays off outside Home feeds', async ({ page }) => {

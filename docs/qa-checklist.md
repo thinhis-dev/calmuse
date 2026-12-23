@@ -41,6 +41,7 @@ each decision to the console with the prefix `[calmuse]`.
 | 19 | Menu, refresh and keys | Each menu item opens its page; refresh loads new posts from the top; J and K jump between posts, and do nothing while typing |
 | 20 | Open and close a post and a photo | The text keeps the reading font, the Calmuse controls step aside, and closing returns to the same place |
 | 23 | Problem report | Report an ad or any post: one click picks the whole post and does not open it. Read the report: no names, text or IDs. Copy and Save file both work |
+| 24 | Post header | Names are smaller and muted, on one line with the time; a long name wraps with no dot before the time. Check a friend post, a group post, a shared post and one with a verified badge |
 
 ## Results
 
