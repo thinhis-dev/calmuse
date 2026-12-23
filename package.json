@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "zip": "node scripts/zip.ts",
+    "unpack": "node scripts/unpack.ts",
     "store": "node scripts/web-store.ts"
   },
   "devDependencies": {

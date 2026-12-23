@@ -61,6 +61,7 @@ Needs Node 24 or newer (the build scripts are TypeScript run directly by Node).
 | `npm run lint` | ESLint, including a rule against Facebook's generated class names |
 | `npm run typecheck` | TypeScript |
 | `npm run zip` | Packs `dist/` into `calmuse-<version>.zip` for the Web Store |
+| `npm run unpack -- <folder>` | Copies that zip into a folder and extracts it to `<folder>/<version>`, to load in Chrome |
 
 Layout:
 
