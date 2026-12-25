@@ -32,8 +32,9 @@ describe('mergeSettings', () => {
   });
 
   it('drops unknown keys and replaces values of the wrong type', () => {
-    const merged = mergeSettings({ theme: 'neon', readingLayout: 'yes', homeFeed: 'marketplace', feedFilter: 'reels', extra: 1, hide: { logo: 0, bogus: true } });
+    const merged = mergeSettings({ theme: 'neon', color: 'pink', readingLayout: 'yes', homeFeed: 'marketplace', feedFilter: 'reels', extra: 1, hide: { logo: 0, bogus: true } });
     expect(merged.theme).toBe('auto');
+    expect(merged.color).toBe('brown');
     expect(merged.readingLayout).toBe(true);
     expect(merged.homeFeed).toBe('all');
     expect(merged.feedFilter).toBe('all');

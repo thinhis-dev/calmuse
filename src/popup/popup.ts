@@ -4,6 +4,7 @@ import {
   loadSettings,
   onSettingsChanged,
   saveSettings,
+  type Color,
   type HideRule,
   type HomeFeed,
   type Settings,
@@ -53,6 +54,7 @@ export function renderHideRules(container: HTMLElement): void {
 export function writeForm(root: ParentNode, settings: Settings): void {
   root.querySelector<HTMLSelectElement>('select[data-select="homeFeed"]')!.value = settings.homeFeed;
   for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="theme"]')) radio.checked = radio.value === settings.theme;
+  for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="color"]')) radio.checked = radio.value === settings.color;
   for (const input of root.querySelectorAll<HTMLInputElement>('input[data-key]')) input.checked = settings[input.dataset.key as BoolKey];
   for (const input of root.querySelectorAll<HTMLInputElement>('input[data-hide]')) input.checked = settings.hide[input.dataset.hide as HideRule];
 }
@@ -61,6 +63,7 @@ export function writeForm(root: ParentNode, settings: Settings): void {
 export function patchFor(input: HTMLInputElement | HTMLSelectElement): SettingsPatch | null {
   if (input instanceof HTMLSelectElement) return input.dataset.select === 'homeFeed' ? { homeFeed: input.value as HomeFeed } : null;
   if (input.name === 'theme') return input.checked ? { theme: input.value as Theme } : null;
+  if (input.name === 'color') return input.checked ? { color: input.value as Color } : null;
   if (input.dataset.key) return { [input.dataset.key as BoolKey]: input.checked };
   if (input.dataset.hide) return { hide: { [input.dataset.hide as HideRule]: input.checked } };
   return null;
@@ -159,8 +162,12 @@ export async function initPopup(doc: Document = document): Promise<void> {
   const version = doc.getElementById('version');
   if (version) version.textContent = `v${chrome.runtime.getManifest().version}`;
 
-  writeForm(doc, await loadSettings());
-  onSettingsChanged((settings) => writeForm(doc, settings));
+  const show = (settings: Settings) => {
+    writeForm(doc, settings);
+    doc.documentElement.dataset.color = settings.color;
+  };
+  show(await loadSettings());
+  onSettingsChanged(show);
 
   doc.addEventListener('change', (event) => {
     if (!(event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)) return;

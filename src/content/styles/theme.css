@@ -54,6 +54,95 @@
   --cm-bubble: #7d4a1c;
 }
 
+/* The other palettes. Each defines every token, in both themes. */
+:root[data-cm-color="grey"] {
+  --cm-wash: #dcdcd8;
+  --cm-surface: #e9e9e6;
+  --cm-raised: #f6f6f4;
+  --cm-text: #1f1f1d;
+  --cm-text-secondary: #545450;
+  --cm-placeholder: #63635f;
+  --cm-divider: #cfcfca;
+  --cm-comment: #dfdfdb;
+  --cm-input: #f6f6f4;
+  --cm-button: #d8d8d3;
+  --cm-selected: #d3d3cd;
+  --cm-overlay: rgba(220, 220, 216, 0.85);
+  --cm-accent: #33332f;
+  --cm-on-accent: #f6f6f4;
+  --cm-link: #45453f;
+  --cm-icon: #3b3b38;
+  --cm-icon-secondary: #63635f;
+  --cm-hover: rgba(31, 31, 29, 0.07);
+  --cm-bubble: #4a4a45;
+}
+
+:root[data-cm-color="grey"][data-cm-theme="dark"] {
+  --cm-wash: #0f0f0f;
+  --cm-surface: #161616;
+  --cm-raised: #222120;
+  --cm-text: #dad7d1;
+  --cm-text-secondary: #a09d96;
+  --cm-placeholder: #8f8c85;
+  --cm-divider: #2c2b29;
+  --cm-comment: #222120;
+  --cm-input: #222120;
+  --cm-button: #2b2a28;
+  --cm-selected: #302f2d;
+  --cm-overlay: rgba(15, 15, 15, 0.85);
+  --cm-accent: #dad7d1;
+  --cm-on-accent: #161616;
+  --cm-link: #b5b1aa;
+  --cm-icon: #c9c6c0;
+  --cm-icon-secondary: #97938c;
+  --cm-hover: rgba(218, 215, 209, 0.08);
+  --cm-bubble: #4d4b47;
+}
+
+:root[data-cm-color="blue"] {
+  --cm-wash: #dfe5eb;
+  --cm-surface: #ecf0f4;
+  --cm-raised: #f7fafc;
+  --cm-text: #1b242e;
+  --cm-text-secondary: #4b5968;
+  --cm-placeholder: #5b6978;
+  --cm-divider: #cdd6de;
+  --cm-comment: #e1e7ed;
+  --cm-input: #f7fafc;
+  --cm-button: #d6dfe7;
+  --cm-selected: #cfdbe6;
+  --cm-overlay: rgba(223, 229, 235, 0.85);
+  --cm-accent: #2f5d86;
+  --cm-on-accent: #f7fafc;
+  --cm-link: #2b567d;
+  --cm-icon: #34424f;
+  --cm-icon-secondary: #5b6978;
+  --cm-hover: rgba(27, 36, 46, 0.07);
+  --cm-bubble: #2f5d86;
+}
+
+:root[data-cm-color="blue"][data-cm-theme="dark"] {
+  --cm-wash: #0a0e12;
+  --cm-surface: #0f1419;
+  --cm-raised: #1a2129;
+  --cm-text: #d3dae1;
+  --cm-text-secondary: #98a4b1;
+  --cm-placeholder: #84909d;
+  --cm-divider: #222a33;
+  --cm-comment: #1a2129;
+  --cm-input: #1a2129;
+  --cm-button: #232d37;
+  --cm-selected: #26323e;
+  --cm-overlay: rgba(10, 14, 18, 0.85);
+  --cm-accent: #9cbddb;
+  --cm-on-accent: #0f1419;
+  --cm-link: #9cbddb;
+  --cm-icon: #bfc9d3;
+  --cm-icon-secondary: #8c97a3;
+  --cm-hover: rgba(211, 218, 225, 0.08);
+  --cm-bubble: #2f5575;
+}
+
 :root,
 :root .__fb-light-mode,
 :root .__fb-dark-mode {

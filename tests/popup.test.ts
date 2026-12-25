@@ -37,12 +37,14 @@ describe('popup form', () => {
   it('writes settings into the form', () => {
     const s = structuredClone(DEFAULT_SETTINGS) as Settings;
     s.theme = 'dark';
+    s.color = 'grey';
     s.readingLayout = false;
     s.homeFeed = 'groups';
     s.hide.stories = false;
     writeForm(document, s);
     expect(input('input[name="theme"][value="dark"]').checked).toBe(true);
     expect(input('input[name="theme"][value="auto"]').checked).toBe(false);
+    expect(input('input[name="color"][value="grey"]').checked).toBe(true);
     expect(input('[data-key="readingLayout"]').checked).toBe(false);
     expect(document.querySelector<HTMLSelectElement>('[data-select="homeFeed"]')!.value).toBe('groups');
     expect(input('[data-hide="stories"]').checked).toBe(false);
@@ -53,6 +55,9 @@ describe('popup form', () => {
     const light = input('input[name="theme"][value="light"]');
     light.checked = true;
     expect(patchFor(light)).toEqual({ theme: 'light' });
+    const blue = input('input[name="color"][value="blue"]');
+    blue.checked = true;
+    expect(patchFor(blue)).toEqual({ color: 'blue' });
     const reading = input('[data-key="readingLayout"]');
     reading.checked = false;
     expect(patchFor(reading)).toEqual({ readingLayout: false });

@@ -34,10 +34,10 @@ each decision to the console with the prefix `[calmuse]`.
 | 12 | Settings persist | Close and reopen Chrome; the popup shows the same values |
 | 13 | Facebook settings link | Opens `/settings` in the Facebook tab |
 | 14 | Log out | Logs out of Facebook (do this last, or with a test account) |
-| 15 | Themes | Light, dark and auto (follow the system setting) look right on the feed, the top bar, the search box, a post dialog and its backdrop, comments |
+| 15 | Themes and colours | Light, dark and auto (follow the system setting), each in brown, grey and blue, look right on the feed, the top bar, the search box, a post dialog and its backdrop, comments |
 | 16 | Reading page | One centered page, 48% of the window (at least 560 px), starting at the top; book font; no cards, pictures, counts or right column |
 | 17 | Performance | With debug on, no "slow scan" warnings while scrolling |
-| 18 | Aa panel | Font, own font, size, spacing, width and theme apply at once and survive a reload |
+| 18 | Aa panel | Font, own font, size, spacing, width, theme and colour apply at once and survive a reload |
 | 19 | Menu, refresh and keys | Each menu item opens its page; refresh loads new posts from the top; J and K jump between posts, and do nothing while typing |
 | 20 | Open and close a post and a photo | The text keeps the reading font, the Calmuse controls step aside, and closing returns to the same place |
 | 23 | Problem report | Report an ad or any post: one click picks the whole post and does not open it. Read the report: no names, text or IDs. Copy and Save file both work |
@@ -49,7 +49,7 @@ each decision to the console with the prefix `[calmuse]`.
 
 ### 2026-12-25, build 1.3.0 (Chromium via agent-browser, Vietnamese and English (US))
 
-Checked the language-free rules, read only. The version number was raised after these checks.
+Checked the language-free rules and the new colours, read only. The version number was raised after these checks.
 
 | Check | Result |
 |---|---|
@@ -57,6 +57,7 @@ Checked the language-free rules, read only. The version number was raised after 
 | Facebook's own Home, Vietnamese | Pass: post box, Stories at the top and between posts, Reels, "People you may know" and right-column ads hidden |
 | Old rules against new ones, English (US), Home and All, 69 authors | Same elements, except the four round buttons, which only the new rules find |
 | Search, menu, opened post, groups page, own profile | Pass in both languages |
+| Grey and blue, English (US) | Pass: the feed in light and dark; an opened post and a groups page in grey, dark |
 | One unread notification, English (US) | Pass: the button and its badge stay hidden |
 | Log out | The right item is found in both languages; not clicked |
 | Messenger button | Matched, not clicked: opening Messenger can mark chats as read |

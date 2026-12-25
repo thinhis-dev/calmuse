@@ -99,11 +99,20 @@ describe('Shell', () => {
     expect(deps.save).toHaveBeenCalledWith({ theme: 'dark' });
   });
 
+  it('saves the colour on its own', () => {
+    expect(get<HTMLInputElement>('input[value="brown"]').checked).toBe(true);
+    const grey = get<HTMLInputElement>('input[value="grey"]');
+    grey.checked = true;
+    fire(grey, 'change');
+    expect(deps.save).toHaveBeenCalledWith({ color: 'grey' });
+  });
+
   it('follows settings changed elsewhere', () => {
-    shell.update(settings({ theme: 'light', reading: { ...DEFAULT_SETTINGS.reading, font: 'lora', width: 40 } }), ALL, true);
+    shell.update(settings({ theme: 'light', color: 'blue', reading: { ...DEFAULT_SETTINGS.reading, font: 'lora', width: 40 } }), ALL, true);
     expect(get<HTMLSelectElement>('#font').value).toBe('lora');
     expect(get<HTMLInputElement>('#width').value).toBe('40');
     expect(get<HTMLInputElement>('input[value="light"]').checked).toBe(true);
+    expect(get<HTMLInputElement>('input[value="blue"]').checked).toBe(true);
   });
 
   it('labels every control', () => {

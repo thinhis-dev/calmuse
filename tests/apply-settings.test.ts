@@ -3,6 +3,7 @@ import {
   applySettings,
   ATTR_DEBUG,
   ATTR_READING,
+  ATTR_COLOR,
   ATTR_THEME,
   CACHE_KEY,
   fontFamily,
@@ -31,6 +32,14 @@ describe('applySettings', () => {
     applySettings(settings(), page(), root);
     expect([...root.attributes].map((a) => a.name)).toEqual([ATTR_THEME, ATTR_READING, 'style']);
     expect(root.getAttribute(ATTR_THEME)).toBe('light');
+  });
+
+  it('names the palette on the page, except for the default one', () => {
+    const root = document.createElement('html');
+    applySettings(settings({ color: 'grey' }), page(), root);
+    expect(root.getAttribute(ATTR_COLOR)).toBe('grey');
+    applySettings(settings(), page(), root);
+    expect(root.hasAttribute(ATTR_COLOR)).toBe(false);
   });
 
   it('adds and removes attributes as settings change', () => {

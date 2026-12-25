@@ -4,10 +4,11 @@ A Chrome extension that turns Facebook's feed into a calm page you read like a b
 
 - **A page, not a feed.** Posts sit on one centered page with book type and thin
   dividers. Facebook's logo, top bar, cards, profile pictures and counts are gone.
-- **Aa reading controls.** Choose the font, text size, line spacing, line width and
-  theme. Five book fonts are included, all with Vietnamese letters, or use any font
+- **Aa reading controls.** Choose the font, text size, line spacing, line width, theme
+  and colour. Five book fonts are included, all with Vietnamese letters, or use any font
   installed on your computer, or keep Facebook's own.
-- **Warm in light and dark.** Cream paper by day, dark brown with soft tan text at night.
+- **Three colours, light and dark.** Brown is cream paper by day and dark brown at night.
+  Grey is e-ink grey or charcoal, and Blue is pale blue or blue-black.
 - **A small menu.** All, Friends, Favourites, Groups, Pages, Saved and Messenger, plus a
   refresh button. Press J or K to jump between posts.
 - **You choose Home.** It opens the All feed, newest first. The popup can switch it to

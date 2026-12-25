@@ -6,6 +6,8 @@ import { HIDE_RULES, mergeSettings, type HideRule, type ReadingFont, type Readin
  * is already clean before any setting has loaded.
  */
 export const ATTR_THEME = 'data-cm-theme';
+/** Set to the palette's name, except for the default one. */
+export const ATTR_COLOR = 'data-cm-color';
 export const ATTR_READING = 'data-cm-reading';
 export const ATTR_DEBUG = 'data-cm-debug';
 /** Set on a feed unit (or other element) that a JavaScript detector hid; the value is the rule. */
@@ -67,6 +69,7 @@ export interface PageState {
 export function applySettings(settings: Settings, page: PageState, root: HTMLElement = document.documentElement): void {
   for (const rule of HIDE_RULES) toggle(root, showAttribute(rule), !settings.hide[rule]);
   root.setAttribute(ATTR_THEME, resolveTheme(settings.theme, page.prefersDark));
+  toggle(root, ATTR_COLOR, settings.color !== 'brown', settings.color);
   toggle(root, ATTR_READING, settings.readingLayout && page.onFeed);
   applyReading(settings.reading, root);
   toggle(root, ATTR_DEBUG, settings.debug);

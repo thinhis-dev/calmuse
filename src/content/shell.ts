@@ -1,6 +1,7 @@
 import {
   cleanFontName,
   READING_RANGES,
+  type Color,
   type ReadingFont,
   type ReadingSettings,
   type Settings,
@@ -48,6 +49,15 @@ const THEMES: readonly [Theme, string][] = [
   ['dark', 'Dark'],
 ];
 
+const COLOR_CHOICES: readonly [Color, string][] = [
+  ['brown', 'Brown'],
+  ['grey', 'Grey'],
+  ['blue', 'Blue'],
+];
+
+const segmented = (legend: string, name: string, choices: readonly [string, string][]) =>
+  `<fieldset><legend>${legend}</legend><div class="segmented">${choices.map(([value, label]) => `<label><input type="radio" name="${name}" value="${value}"><span>${label}</span></label>`).join('')}</div></fieldset>`;
+
 // Static markup only: nothing from the page or the settings is ever put into HTML.
 const TEMPLATE = `
 <div class="left" part="left">
@@ -67,7 +77,8 @@ const TEMPLATE = `
       // An <output> can own a label too, so the label must name its slider explicitly.
       return `<div><label for="${key}">${label}</label><output id="${key}-value" for="${key}"></output><input type="range" id="${key}" min="${min}" max="${max}" step="${step}"></div>`;
     }).join('')}
-    <fieldset><legend>Theme</legend><div class="segmented">${THEMES.map(([value, label]) => `<label><input type="radio" name="theme" value="${value}"><span>${label}</span></label>`).join('')}</div></fieldset>
+    ${segmented('Theme', 'theme', THEMES)}
+    ${segmented('Colour', 'color', COLOR_CHOICES)}
   </div>
 </div>`;
 
@@ -170,13 +181,14 @@ export class Shell {
     };
   }
 
-  private writeForm({ reading, theme }: Settings): void {
+  private writeForm({ reading, theme, color }: Settings): void {
     this.get<HTMLSelectElement>('font').value = reading.font;
     const custom = this.get<HTMLInputElement>('custom-font');
     // Never rewrite the field under the user's cursor.
     if (this.root!.activeElement !== custom) custom.value = reading.customFont;
     for (const { key } of SLIDERS) this.get<HTMLInputElement>(key).value = String(reading[key]);
     for (const radio of this.root!.querySelectorAll<HTMLInputElement>('input[name="theme"]')) radio.checked = radio.value === theme;
+    for (const radio of this.root!.querySelectorAll<HTMLInputElement>('input[name="color"]')) radio.checked = radio.value === color;
     this.syncLabels(reading);
   }
 
@@ -193,6 +205,7 @@ export class Shell {
 
   private onChange(control: HTMLInputElement): void {
     if (control.name === 'theme') this.deps.save({ theme: control.value as Theme });
+    else if (control.name === 'color') this.deps.save({ color: control.value as Color });
     else this.deps.save({ reading: this.readForm() });
   }
 }

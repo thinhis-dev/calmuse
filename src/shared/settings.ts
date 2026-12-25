@@ -1,4 +1,7 @@
 export type Theme = 'auto' | 'light' | 'dark';
+/** The palette. Each one has a light and a dark version, and the theme picks between them. */
+export type Color = 'brown' | 'grey' | 'blue';
+export const COLORS: readonly Color[] = ['brown', 'grey', 'blue'];
 export type FeedFilter = 'friends' | 'all' | 'favorites' | 'groups' | 'pages';
 
 export const FEED_FILTERS: readonly FeedFilter[] = ['friends', 'all', 'favorites', 'groups', 'pages'];
@@ -48,6 +51,7 @@ export type HideRule = keyof HideSettings;
 
 export interface Settings {
   theme: Theme;
+  color: Color;
   /** The book-like page on Home feeds. */
   readingLayout: boolean;
   reading: ReadingSettings;
@@ -64,6 +68,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   theme: 'auto',
+  color: 'brown',
   readingLayout: true,
   reading: Object.freeze({ font: 'literata', customFont: '', size: 20, lineHeight: 1.65, width: 34 }),
   homeFeed: 'all',
@@ -142,6 +147,7 @@ export function mergeSettings(stored: unknown, base: Readonly<Settings> = DEFAUL
   for (const rule of HIDE_RULES) hide[rule] = pick(storedHide[rule], base.hide[rule], isBool);
   return {
     theme: pick(s.theme, base.theme, (v) => THEMES.includes(v as Theme)),
+    color: pick(s.color, base.color, (v) => COLORS.includes(v as Color)),
     readingLayout: pick(s.readingLayout, base.readingLayout, isBool),
     reading: mergeReading(s.reading, base.reading),
     homeFeed: mergeHomeFeed(s, base.homeFeed),

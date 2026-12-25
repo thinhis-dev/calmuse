@@ -7,7 +7,7 @@ It does not collect, sell or share any data.
 
 ## What Calmuse stores
 
-- **Your Calmuse settings** (theme, reading page, font, text size and spacing, which
+- **Your Calmuse settings** (theme, colour, reading page, font, text size and spacing, which
   feed Home opens, which items to hide, and the last feed tab you used). They are kept in `chrome.storage.sync`, so Chrome can sync them
   between your own browsers if you have Chrome sync turned on.
 - **A copy of the same settings** in facebook.com's local storage (key

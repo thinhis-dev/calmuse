@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Version 1.0.0 is live since 2026-12-22; the text below is for 1.2.0: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
+Version 1.0.0 is live since 2026-12-22; the text below is for 1.3.0: <https://chromewebstore.google.com/detail/calmuse/elmgkffgjkeamalglpchfejffhplilnf>
 
 Extension ID: `elmgkffgjkeamalglpchfejffhplilnf`
 
@@ -31,9 +31,9 @@ so changing it needs a new version):
 >
 > WHAT IT DOES
 > • Puts posts on one calm page, without cards, profile pictures or counts.
-> • Aa reading controls: font, text size, line spacing, line width and theme. Five book
->   fonts are included, or use any font on your computer, or Facebook's own.
-> • Warm light and dark themes, or follow your system.
+> • Aa reading controls: font, text size, line spacing, line width, theme and
+>   colour. Five book fonts are included, or use any font on your computer, or Facebook's own.
+> • Light and dark themes in brown, grey or blue, or follow your system.
 > • A small menu for your feeds, Saved and Messenger, with a refresh button.
 > • Opens Home on the All feed, newest first. Prefer Friends, Groups or Facebook's own
 >   Home? Choose it in the popup.
@@ -71,7 +71,7 @@ so changing it needs a new version):
 
 | Permission | Justification |
 |---|---|
-| `storage` | Saves the user's Calmuse settings (theme, reading page, font and text size, Home feed, which items to hide). |
+| `storage` | Saves the user's Calmuse settings (theme, colour, reading page, font and text size, Home feed, which items to hide). |
 | Host permission `https://*.facebook.com/*` | The content script hides page elements and applies the theme on Facebook pages. Facebook serves some regions from `web.facebook.com`, so all subdomains are needed. |
 
 **Remote code:** No, I am not using remote code.

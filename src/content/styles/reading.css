@@ -15,6 +15,12 @@ html[data-cm-reading] [role="main"]:not(:has([role="main"]), [role="dialog"] *) 
   background: var(--cm-surface);
 }
 
+/* Brown keeps a paper-colored page on a darker desk. In the other palettes the whole window is
+   the page, so nothing frames the text. */
+html:root[data-cm-reading][data-cm-color] {
+  --cm-wash: var(--cm-surface);
+}
+
 /* The page starts at the top of the window: Facebook leaves 56 px there for the tab bar. */
 html[data-cm-reading]:not([data-cm-show-nav-tabs]) [role="main"]:not(:has([role="main"]), [role="dialog"] *) > div:has([data-focus="feed_story"]) {
   margin-block-start: -56px;

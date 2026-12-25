@@ -272,6 +272,25 @@ test.describe('reading layout', () => {
     await expect.poll(now).toBe('26px "Calmuse Lora" dark');
   });
 
+  test('the colour changes at once, without frames around the page, and survives a reload', async ({ page }) => {
+    await page.goto(FEED);
+    const colors = () => page.evaluate(() => {
+      const bg = (el: Element) => getComputedStyle(el).backgroundColor;
+      const column = [...document.querySelectorAll('[role="main"] > div')].find((el) => el.querySelector('[data-focus="feed_story"]'))!;
+      return { window: bg(document.documentElement), page: bg(column) };
+    });
+    const brown = await colors();
+    expect(brown.window).not.toBe(brown.page);
+    await page.getByRole('button', { name: 'Reading controls' }).click();
+    await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+    await page.getByRole('radio', { name: 'Grey' }).check({ force: true });
+    await expect.poll(colors).toEqual({ window: 'rgb(22, 22, 22)', page: 'rgb(22, 22, 22)' });
+    await page.getByRole('radio', { name: 'Blue' }).check({ force: true });
+    await expect.poll(colors).toEqual({ window: 'rgb(15, 20, 25)', page: 'rgb(15, 20, 25)' });
+    await page.reload();
+    await expect.poll(colors).toEqual({ window: 'rgb(15, 20, 25)', page: 'rgb(15, 20, 25)' });
+  });
+
   test("Facebook's own font can be chosen", async ({ page }) => {
     await page.goto(FEED);
     await page.evaluate(() => document.documentElement.style.setProperty('--font-family-default', 'Probe Font, sans-serif'));
