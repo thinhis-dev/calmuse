@@ -128,7 +128,7 @@ html[data-cm-reading] [data-focus="feed_story"] div:has(> div:first-child > span
 
 /* The post menu is as tall as the picture that is now hidden. Its 8 px of padding overhang
    the row, so the name sets the height and the text follows 12 px below it. */
-html[data-cm-reading] [data-focus="feed_story"] div:has(> div > [role="button"][aria-label^="Actions for this post by "]) {
+html[data-cm-reading] [data-focus="feed_story"]:has([data-ad-rendering-role="profile_name"]) div:has(> div > [role="button"][aria-haspopup="menu"]) {
   margin-block: -8px !important;
 }
 
@@ -137,8 +137,24 @@ html[data-cm-reading] [data-focus="feed_story"] [dir="ltr"] > div:has(> span a[h
   align-items: baseline !important;
 }
 
+/* Facebook spreads the buttons over the whole row on some posts. With Share and the counts
+   hidden that leaves Comment alone in the middle, so the buttons always sit together at the
+   start. The minimum width keeps the icons apart, whatever padding Facebook gives them. */
+html[data-cm-reading] [data-focus="feed_story"] div:has(> div > [role="button"] [data-ad-rendering-role$="_button"]) {
+  justify-content: flex-start !important;
+}
+
+html[data-cm-reading] [data-focus="feed_story"] div > div:is(:has(> [role="button"] [data-ad-rendering-role$="_button"]), :has(> [role="button"] + [role="button"][aria-haspopup="dialog"])) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+
+html[data-cm-reading] [data-focus="feed_story"] div > div:is(:has(> [role="button"] :is([data-ad-rendering-role="like_button"], [data-ad-rendering-role="comment_button"])), :has(> [role="button"] + [role="button"][aria-haspopup="dialog"])) {
+  min-width: 44px !important;
+}
+
 /* Like, Comment, Share and the post menu step back until they are needed. */
-html[data-cm-reading] [data-focus="feed_story"] [role="button"]:is([aria-label^="React "], [aria-label^="Comment on "], [aria-label^="Share "], [aria-label^="Actions for this post"]) {
+html[data-cm-reading] [data-focus="feed_story"] [role="button"]:is(:has([data-ad-rendering-role$="_button"]), :has(+ [role="button"][aria-haspopup="dialog"]), [role="button"] + [aria-haspopup="dialog"], [aria-haspopup="menu"]) {
   opacity: 0.7;
 }
 

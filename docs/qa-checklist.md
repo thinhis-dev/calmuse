@@ -1,6 +1,6 @@
 # Calmuse QA checklist
 
-Run this on a real logged-in account (English interface, desktop Chrome) before each
+Run this on a real logged-in account (desktop Chrome) before each
 release, in light and dark, with the reading page on and off. Load the release build:
 `npm run build && npm run zip`, unzip it, then load the folder unpacked.
 
@@ -43,8 +43,24 @@ each decision to the console with the prefix `[calmuse]`.
 | 23 | Problem report | Report an ad or any post: one click picks the whole post and does not open it. Read the report: no names, text or IDs. Copy and Save file both work |
 | 24 | Post header | Names are smaller and muted, on one line with the time; a long name wraps with no dot before the time. The text sits close below, and the space above and below the line between posts looks the same. Check a friend post, a group post, a shared post and one with a verified badge |
 | 25 | Search on the reading page | Click the search box, then type: the menu and refresh are gone while results show, and come back after it closes |
+| 26 | Another language | Switch the account to a language other than English and repeat 1, 3, 4, 7, 14 and 16. Nothing of Facebook's own shows through the reading page |
 
 ## Results
+
+### 2026-12-25, build 1.3.0 (Chromium via agent-browser, Vietnamese and English (US))
+
+Checked the language-free rules, read only. The version number was raised after these checks.
+
+| Check | Result |
+|---|---|
+| Reading page, Vietnamese, light and dark | Pass: no Facebook chrome, ads, shelves, pictures or counts |
+| Facebook's own Home, Vietnamese | Pass: post box, Stories at the top and between posts, Reels, "People you may know" and right-column ads hidden |
+| Old rules against new ones, English (US), Home and All, 69 authors | Same elements, except the four round buttons, which only the new rules find |
+| Search, menu, opened post, groups page, own profile | Pass in both languages |
+| One unread notification, English (US) | Pass: the button and its badge stay hidden |
+| Log out | The right item is found in both languages; not clicked |
+| Messenger button | Matched, not clicked: opening Messenger can mark chats as read |
+| Post the reader has reacted to | None came up; e2e covers it |
 
 ### 2026-12-22, build 1.1.3 (Chromium via agent-browser, English)
 

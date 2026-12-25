@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { inAnotherLanguage } from '../tests/helpers/other-language.ts';
 
 const FIXTURES = join(import.meta.dirname, '../tests/fixtures');
 export const fixture = (name: string) => readFileSync(join(FIXTURES, `${name}.html`), 'utf8');
@@ -32,6 +33,13 @@ ${fixture('top-bar')}
   ${fixture('right-rail')}
 </div>
 </body></html>`;
+}
+
+/** The feed as a reader whose Facebook is not in English gets it. */
+export function otherLanguagePage(): string {
+  const [head, body] = feedPage().split('<body>') as [string, string];
+  // The probe looks for English labels, and is not part of Facebook's page.
+  return `${head}<body>${inAnotherLanguage(body.replace(PARSE_PROBE, ''))}`;
 }
 
 export function blockedSectionPage(): string {

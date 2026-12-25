@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vite
 import { ATTR_BLOCKED, Interstitial, OVERLAY_ID } from '../src/content/interstitial.ts';
 import { interceptMessenger } from '../src/content/messenger.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/shared/settings.ts';
+import { fixture } from './helpers/fixtures.ts';
 
 const base = (): Settings => structuredClone(DEFAULT_SETTINGS) as Settings;
 const at = (path: string) => new URL(path, 'https://www.facebook.com');
@@ -129,7 +130,7 @@ describe('interceptMessenger', () => {
 
   beforeEach(() => {
     stop?.();
-    document.body.innerHTML = '<div role="banner"><div role="button" aria-label="Messenger"><svg></svg></div><div role="button" aria-label="Notifications"></div></div>';
+    document.body.innerHTML = fixture('top-bar');
     open = vi.fn<() => void>();
     enabled = true;
     pageHandler = vi.fn<(e: Event) => void>();
@@ -146,6 +147,13 @@ describe('interceptMessenger', () => {
     messenger().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     expect(open).toHaveBeenCalledTimes(1);
     expect(pageHandler).not.toHaveBeenCalled();
+  });
+
+  it('still opens it when the label holds an unread count', () => {
+    const icon = messenger();
+    for (const button of document.querySelectorAll('[aria-label="Messenger"]')) button.setAttribute('aria-label', 'Messenger, 1 unread');
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('works with Enter on the focused button', () => {

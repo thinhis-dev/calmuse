@@ -41,7 +41,7 @@ describe('buildReport', () => {
     const r = report(null);
     expect(Object.keys(r.selectors)).toEqual(allSelectors());
     expect(allSelectors()).toContain(FEED_STORY);
-    expect(hooks(allSelectors())).toContain('[aria-label="Stories"]');
+    expect(hooks(allSelectors())).toContain('[data-ad-rendering-role="profile_name"]');
   });
 
   it('describes a broken page without a picked element', () => {
@@ -63,7 +63,7 @@ describe('buildReport', () => {
 describe('report privacy', () => {
   const SECRETS = ['Jane', 'jane.doe', 'secret', '123456789', 'AZtoken', 'scontent', 'MyFont', 'shop.example'];
   const post = (extra = '') => `<div><div data-focus="feed_story" data-owner="Jane Doe" id="jane.doe">
-    <h3><a href="https://www.facebook.com/jane.doe?__cft__[0]=AZtoken&__tn__=-UC">Jane Doe</a></h3>
+    <div data-ad-rendering-role="profile_name"><h3><a href="https://www.facebook.com/jane.doe?__cft__[0]=AZtoken&__tn__=-UC">Jane Doe</a></h3></div>
     <div role="button" aria-label="Actions for this post by Jane Doe" title="Jane Doe"></div>
     <img src="https://scontent.example/jane.doe.jpg" alt="Jane Doe on a beach"><textarea>secret draft</textarea>
     <a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fshop.example&h=AZtoken" aria-label="Jane Doe's secret page">secret text</a>
@@ -80,11 +80,11 @@ describe('report privacy', () => {
     vi.restoreAllMocks();
   });
 
-  it("never writes out a title it does not know: without the post menu it is the author's name", () => {
+  it("never writes out a title it does not know: without the author's mark it is the author's name", () => {
     document.body.innerHTML = `<div role="main"><div>${post()}</div></div>`;
-    document.querySelector('[aria-label^="Actions"]')!.remove();
+    document.querySelector('[data-ad-rendering-role="profile_name"]')!.removeAttribute('data-ad-rendering-role');
     const r = report([...feedUnits(document).keys()][0]!);
-    expect(r.picked?.shelfTitle).toBe('another title, 8 characters');
+    expect(r.picked?.shelfTitle).toBe('8 characters');
   });
 });
 

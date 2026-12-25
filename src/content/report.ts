@@ -4,7 +4,6 @@ import { normalizeLabel } from '../shared/text.ts';
 import { ATTR_HIDDEN } from './apply-settings.ts';
 import { detect, isFilled, isPost, shelfTitle, untaggedTrackingLink } from './detectors.ts';
 import { resolveUnits } from './feed-filter.ts';
-import { en } from './locale/en.ts';
 import { recentEvents } from './log.ts';
 import * as registry from './selectors.ts';
 
@@ -60,15 +59,15 @@ function ancestors(el: Element): string[] {
 /** What each detector sees in the element, and what was done with it. */
 export function facts(el: Element) {
   const title = shelfTitle(el);
-  // On an unrecognized post the title is the author's name, so only known titles are written out.
-  const known = title === en.reels || title === en.peopleYouMayKnow;
   return {
     decision: detect(el) ?? 'keep',
     hiddenBy: el.closest(`[${ATTR_HIDDEN}]`)?.getAttribute(ATTR_HIDDEN) ?? 'not hidden by the feed filter',
     filled: isFilled(el),
     hasAuthorMenu: isPost(el),
-    shelfTitle: known ? title : title ? `another title, ${title.length} characters` : 'none',
+    // Never the title itself: on an unrecognized post it is the author's name.
+    shelfTitle: title ? `${title.length} characters` : 'none',
     reelLinks: el.querySelectorAll(registry.REEL_LINK).length,
+    suggestedPeople: el.querySelectorAll(registry.SUGGESTED_PERSON_LINK).length,
     trackingLinks: el.querySelectorAll(registry.TRACKING_LINK).length,
     adLinkFound: untaggedTrackingLink(el) !== null,
     size: box(el),

@@ -1,5 +1,4 @@
-import { en, type Locale } from './locale/en.ts';
-import { FILLED_UNIT_MARK, POST_ACTIONS, REEL_LINK, SHELF_TITLE, TRACKING_LINK } from './selectors.ts';
+import { FILLED_UNIT_MARK, POST_AUTHOR, REEL_LINK, SHELF_TITLE, SUGGESTED_PERSON_LINK, TRACKING_LINK } from './selectors.ts';
 import { normalizeLabel } from '../shared/text.ts';
 
 export type FeedRule = 'sponsored' | 'reelsShelf' | 'peopleYouMayKnow';
@@ -36,22 +35,24 @@ export function isSponsoredPost(unit: Element): boolean {
 
 /** A post or ad (it has an author), as opposed to a shelf of suggestions. */
 export function isPost(unit: Element): boolean {
-  return unit.querySelector(POST_ACTIONS) !== null;
+  return unit.querySelector(POST_AUTHOR) !== null;
 }
 
-export function isReelsShelf(unit: Element, locale: Locale = en): boolean {
-  if (isPost(unit)) return false;
-  return shelfTitle(unit) === locale.reels || unit.querySelectorAll(REEL_LINK).length >= 3;
+/** This many links of one kind say what a shelf holds. Its title is in the reader's language. */
+const SHELF_LINKS = 3;
+
+export function isReelsShelf(unit: Element): boolean {
+  return !isPost(unit) && unit.querySelectorAll(REEL_LINK).length >= SHELF_LINKS;
 }
 
-export function isPeopleYouMayKnow(unit: Element, locale: Locale = en): boolean {
-  return !isPost(unit) && shelfTitle(unit) === locale.peopleYouMayKnow;
+export function isPeopleYouMayKnow(unit: Element): boolean {
+  return !isPost(unit) && unit.querySelectorAll(SUGGESTED_PERSON_LINK).length >= SHELF_LINKS;
 }
 
 /** The rule that matches a filled unit, or null for a post to keep. */
-export function detect(unit: Element, locale: Locale = en): FeedRule | null {
-  if (isReelsShelf(unit, locale)) return 'reelsShelf';
-  if (isPeopleYouMayKnow(unit, locale)) return 'peopleYouMayKnow';
+export function detect(unit: Element): FeedRule | null {
+  if (isReelsShelf(unit)) return 'reelsShelf';
+  if (isPeopleYouMayKnow(unit)) return 'peopleYouMayKnow';
   if (isSponsoredPost(unit)) return 'sponsored';
   return null;
 }
@@ -64,5 +65,5 @@ export function unitSignature(unit: Element): string {
   const heading = unit.querySelector(FILLED_UNIT_MARK)?.textContent ?? '';
   const tracking = unit.querySelectorAll(TRACKING_LINK);
   // Every fact detect() uses belongs here: a unit judged while still loading must be judged again.
-  return `${heading}\u0000${isPost(unit)}\u0000${unit.querySelectorAll(REEL_LINK).length}\u0000${tracking.length}\u0000${untaggedTrackingLink(unit)?.getAttribute('href') ?? ''}`;
+  return `${heading}\u0000${isPost(unit)}\u0000${unit.querySelectorAll(REEL_LINK).length}\u0000${unit.querySelectorAll(SUGGESTED_PERSON_LINK).length}\u0000${tracking.length}\u0000${untaggedTrackingLink(unit)?.getAttribute('href') ?? ''}`;
 }

@@ -1,16 +1,16 @@
 /*
- * Layout fixes for what the hide rules leave behind. Stable hooks only (role and
- * aria-label); see docs/selector-recon.md.
+ * Layout fixes for what the hide rules leave behind. Stable hooks only (roles and
+ * structure, never a label in one language); see docs/selector-recon.md.
  */
 
 /* Search bar: with the logo gone, a softer, wider input. Facebook's search behavior is unchanged. */
-html:not([data-cm-show-logo]) [role="banner"] input[role="combobox"][aria-label="Search Facebook"] {
+html:not([data-cm-show-logo]) [role="banner"] input[role="combobox"]:not([role="dialog"] *) {
   border-radius: 10px !important;
 }
 
 /* Search moves into the logo's place, except while open: Facebook shows its Back button there.
    The reading page never shows the logo, whatever its switch says. */
-html:is(:not([data-cm-show-logo]), [data-cm-reading]) [role="banner"] label:has(input[role="combobox"][aria-label="Search Facebook"][aria-expanded="false"]) {
+html:is(:not([data-cm-show-logo]), [data-cm-reading]) [role="banner"] label:has(input[role="combobox"][aria-expanded="false"]):not([role="dialog"] *) {
   transform: translateX(-48px);
 }
 
@@ -21,7 +21,7 @@ html:has(:is([aria-hidden="true"], [hidden]) [role="main"] [data-focus="feed_sto
 }
 
 /* Search results open over the left side of the page, where the menu and refresh are. */
-html:has([role="banner"] input[role="combobox"][aria-label="Search Facebook"][aria-expanded="true"]) #calmuse-shell::part(left) {
+html:has([role="banner"] input[role="combobox"][aria-expanded="true"]:not([role="dialog"] *)) #calmuse-shell::part(left) {
   display: none;
 }
 

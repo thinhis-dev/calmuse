@@ -36,7 +36,8 @@ The chronological feeds are therefore not ad-free: the sponsored detector must r
 
 ## Top bar (`[role="banner"]`)
 
-All controls carry English `aria-label`s:
+The labels below are how the English page names things. **Do not select on them**: see
+[Language-free signs](#language-free-signs-checked-2026-12-25).
 
 | Element | Selector |
 |---|---|
@@ -53,6 +54,44 @@ All controls carry English `aria-label`s:
 | Messenger | `[role="button"][aria-label="Messenger"]` (two nested matches) |
 | Notifications | `[role="button"][aria-label="Notifications"]` (two nested matches) |
 | Account / avatar | `[role="button"][aria-label="Account, your profile"]` |
+
+## Language-free signs (checked 2026-12-25)
+
+Every `aria-label` is written in the reader's language ("Shortcuts" is "Lối tắt" in Vietnamese), so
+Calmuse selects on the signs below. In English each one matched the same elements as the label it
+replaced, on Home, the All and Friends feeds, Groups, Marketplace and Settings, over about 80 posts
+by different authors. The signs that replaced the post box, New message, logo, tab and Messenger
+labels were compared the same way, in Vietnamese.
+
+| Element | Sign |
+|---|---|
+| Post or ad, not a shelf | `[data-ad-rendering-role="profile_name"]` around the author's heading |
+| Like, Comment, Share | `[data-ad-rendering-role="like_button"]`, `comment_button`, `share_button`: an empty `div` after the icon, inside the button |
+| Reaction picker | `[role="button"][aria-haspopup="dialog"]` right after Like |
+| Post menu, then "Hide post" | `[role="button"][aria-haspopup="menu"]`; the cross is a link in the next box |
+| Section tabs | the top bar's navigation with a `ul` directly inside |
+| Round buttons | the top bar's other navigation, one child `div` each: app menu, Messenger, notifications, account |
+| Left column | Home: links with `ref=bookmarks`; chronological feeds: links with `filter=friends` |
+| Post box | an `input[type="file"]` between two buttons, outside any `form`. On a profile the cover photo has a file field too, but as the first child |
+| Stories | a region with `a[href*="/stories/"]`; the top one also holds a `role="grid"` |
+| People you may know | three or more `a[href*="/friends/"][href*="profile_id="]` in a shelf |
+| New message | the pencil icon, a `path` starting `M17.99.93a1.75` |
+| Right-column ads | a `section` with a menu button and an `l.facebook.com/l.php` link |
+
+- English is not one language either: the round buttons' container is "Account controls and settings"
+  in English (UK) and "Account **C**ontrols and **S**ettings" in English (US). Version 1.2.0 knew only
+  the first, so those four buttons stayed visible for readers with English (US).
+- A label can also change with the page's state: with one unread notification the button is
+  "Notifications, 1 unread". In 1.2.0 that brought the button and its red badge back.
+- "Log out" has no such sign, so it is found by its text ("Đăng xuất" in Vietnamese).
+- Every page also holds two hidden-field forms that post to `/logout.php`. Calmuse does not use them;
+  submitting one was not tried.
+- Facebook wraps the content of posts far from the viewport in `<div hidden>`, which looks like a
+  post with nothing in it.
+- `?locale=vi_VN` in the address does nothing for a logged-in account; the language is an account setting.
+- The fixtures `ad-in-feed`, `ad-in-feed-carousel`, `ad-in-feed-message`, `post-friend` and `post-group` were
+  captured by a sanitizer that dropped `data-ad-rendering-role`. The author and button values were put
+  back on 2026-12-25, in the same places as on the live page.
 
 ## Page regions
 
@@ -107,6 +146,8 @@ All controls carry English `aria-label`s:
 - `--font-family-default` on the root holds the font Facebook uses on this system.
 - The author's picture is an `svg` with a `mask`, in a box beside the heading.
 - Like, Comment and Share are icons only; their text is just the count.
+- On some posts (seen 2026-12-23 on one with no reactions or comments) Facebook spreads these buttons over the
+  whole row. The report does not record styles, so which flex rule does it is not known.
 - Facebook's policy allows fonts from `data:`, its own hosts and `fonts.gstatic.com`. Extension
   files listed in `web_accessible_resources` load in spite of it.
 

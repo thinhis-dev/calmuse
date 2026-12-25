@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, FB, test } from './extension.ts';
-import { FEED_UNITS, feedPage, fixture } from './fake-facebook.ts';
+import { FEED_UNITS, feedPage, fixture, otherLanguagePage } from './fake-facebook.ts';
 
 const FEED = `${FB}/?filter=all&sk=h_chr`;
 
@@ -48,7 +48,7 @@ test.describe('static declutter', () => {
 test.describe('feed filter', () => {
   test('hides the Stories shelf between posts, and shows it when Stories are switched on', async ({ page, popup }) => {
     await page.goto(FEED);
-    await page.evaluate(() => document.querySelector('.feed-list')!.insertAdjacentHTML('beforeend', '<div class="unit"><div aria-posinset="99" data-focus="feed_story" id="shelf"><span>Stories</span><div role="region" aria-label="stories in feed">x</div></div></div>'));
+    await page.evaluate(() => document.querySelector('.feed-list')!.insertAdjacentHTML('beforeend', '<div class="unit"><div aria-posinset="99" data-focus="feed_story" id="shelf"><span>Stories</span><div role="region" aria-label="stories in feed"><a href="/stories/1/">x</a></div></div></div>'));
     await expect(page.locator('#shelf')).toBeHidden();
     const settings = await popup();
     await settings.getByText('Hide', { exact: true }).click();
@@ -94,6 +94,34 @@ test.describe('feed filter', () => {
       'later-1:sponsored',
       'later-2:reelsShelf',
     ]);
+  });
+});
+
+test.describe('Facebook in another language', () => {
+  test('gets the same reading page: no chrome, shelves, ads, pictures or counts', async ({ page }) => {
+    await page.route(FEED, (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: otherLanguagePage() }));
+    await page.goto(FEED);
+    await expect(page.locator('.unit[data-cm-hidden]')).toHaveCount(5);
+    const post = '.unit[data-name="post-friend"]';
+    const button = (name: string) => `${post} [role="button"]:has([data-ad-rendering-role="${name}_button"])`;
+    for (const sel of [
+      '.row > [role="navigation"]',
+      '[role="banner"] [role="navigation"]:has(li)',
+      ...[1, 2, 3, 4].map((n) => `[role="banner"] [role="navigation"]:not(:has(li)) > div:nth-child(${n})`),
+      '[role="banner"] a:has(svg[viewBox="0 0 36 36"])',
+      '[role="main"] [role="region"]:has(input[type="file"])',
+      '[role="main"] [role="region"]:has([role="grid"])',
+      '[role="complementary"]',
+      `${post} svg:has(> mask)`,
+      `${post} [role="toolbar"]`,
+      `${button('comment')} span[dir="auto"]`,
+      button('share'),
+    ]) {
+      expect(await isHidden(page, sel), sel).toBe(true);
+    }
+    for (const sel of ['[role="banner"] input[type="search"]', `${post} h4`, button('like'), button('comment'), `${post} [aria-haspopup="menu"]`]) {
+      expect(await isHidden(page, sel), sel).toBe(false);
+    }
   });
 });
 
@@ -355,7 +383,7 @@ test.describe('reading layout', () => {
       document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe">
         <div style="display:flex;align-items:flex-start;padding-top:12px;margin-bottom:12px">
           <div style="flex:1"><span dir="ltr"><h4 class="name" style="margin:0">Author</h4></span></div>
-          <div style="display:flex;padding:8px 0"><div style="display:flex"><div class="menu" role="button" aria-label="Actions for this post by Person" style="width:20px;height:20px"></div></div></div>
+          <div style="display:flex;padding:8px 0"><div style="display:flex"><div class="menu" role="button" aria-haspopup="menu" aria-label="Actions for this post by Person" style="width:20px;height:20px"></div></div></div>
         </div>
         <div data-ad-rendering-role="story_message"><span dir="auto">Post</span></div></div>`);
     });
@@ -376,11 +404,36 @@ test.describe('reading layout', () => {
     }
   });
 
+  test('Comment sits next to Like, however Facebook spreads the row', async ({ page }) => {
+    await page.goto(FEED);
+    // The nesting is from a problem report of 2026-12-23: a post with no reactions or comments.
+    await page.evaluate(() => {
+      const icon = '<i style="display:block;width:20px;height:20px"></i>';
+      const part = (name: string) => `${icon}<div data-ad-rendering-role="${name}_button"></div>`;
+      // Whether Like keeps its name after a reaction is not known, so the reacted row goes without it.
+      const row = (id: string, like: string, rowStyle: string, cell: string) => `<div id="${id}"><div><div style="display:flex;width:600px;${rowStyle}">
+        <div style="display:flex;${cell}"><div class="like" role="button" aria-label="${like} A's post">${id === 'reacted' ? icon : part('like')}</div><div role="button" aria-haspopup="dialog" aria-label="React to A's post" style="position:absolute"></div></div>
+        <div style="${cell}"><div class="comment" role="button" aria-label="Comment on A's post">${part('comment')}</div></div>
+        <div style="${cell}"><div class="share" role="button" aria-label="Share A's post">${part('share')}</div></div>
+        <div></div></div></div></div>`;
+      document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend',
+        row('spread', 'React with Like to', 'justify-content:space-between', '') + row('grow', 'React with Like to', '', 'flex:1 1 0')
+        + row('wide', 'React with Like to', '', 'width:50%') + row('reacted', 'Remove Love from', 'justify-content:space-between', ''));
+    });
+    for (const id of ['spread', 'grow', 'wide', 'reacted']) {
+      const [row, like, comment] = await Promise.all(['> div > div', '.like i', '.comment i'].map(async (s) => (await page.locator(`#${id} ${s}`).boundingBox())!));
+      expect(like!.x, id).toBe(row!.x);
+      expect(comment!.x - like!.x, id).toBe(44);
+      expect(comment!.y, id).toBe(like!.y);
+      await expect(page.locator(`#${id} .share`)).toBeHidden();
+    }
+  });
+
   test('comments under a post go as one block, and counts stay hidden after reacting', async ({ page }) => {
     await page.goto(FEED);
     await page.evaluate(() => {
       document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe"><div>
-        <div class="buttons"><div role="button" aria-label="Remove Love from A's post"><i>icon</i><span dir="auto">129</span></div><div role="button" aria-label="Comment on A's post">icon</div></div>
+        <div class="buttons"><div><div role="button" aria-label="Remove Love from A's post"><i>icon</i><span dir="auto">129</span></div><div role="button" aria-haspopup="dialog" aria-label="React to A's post"></div></div><div role="button" aria-label="Comment on A's post">icon<div data-ad-rendering-role="comment_button"></div></div></div>
         <div class="comments"><div><div role="button">View more comments</div></div><div role="article">A comment</div></div>
       </div></div>`);
     });
@@ -394,7 +447,7 @@ test.describe('reading layout', () => {
     await page.goto(FEED);
     await page.evaluate(() => {
       document.querySelector('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="probe"><div>
-        <div class="buttons"><div role="button" aria-label="Comment on A's live video">icon</div></div>
+        <div class="buttons"><div role="button" aria-label="Comment on A's live video">icon<div data-ad-rendering-role="comment_button"></div></div></div>
         <div style="height:1px"></div>
         <div><i>me</i><form><div contenteditable="true"></div></form></div>
         <div><div><div>Pinned comment</div><div role="article">A comment</div></div></div>

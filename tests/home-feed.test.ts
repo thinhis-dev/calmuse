@@ -127,7 +127,7 @@ describe('HomeFeedRedirect', () => {
 
   describe('Home tab', () => {
     beforeEach(() => {
-      document.body.innerHTML = '<div role="banner"><div role="navigation" aria-label="Facebook"><a aria-label="Home" href="/">Home</a></div></div>';
+      document.body.innerHTML = '<div role="banner"><div role="navigation"><ul><li><a aria-label="Home" href="/">Home</a></li></ul></div></div>';
     });
     const tab = () => document.querySelector('a[aria-label="Home"]')!;
 

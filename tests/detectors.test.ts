@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { detect, isFilled, isSponsoredPost, untaggedTrackingLink, unitSignature } from '../src/content/detectors.ts';
 import { normalizeLabel } from '../src/shared/text.ts';
-import { fixtureElement } from './helpers/fixtures.ts';
+import { fixture, fixtureElement } from './helpers/fixtures.ts';
+import { inAnotherLanguage } from './helpers/other-language.ts';
 
 describe('normalizeLabel', () => {
   it('removes zero-width characters and collapses whitespace', () => {
@@ -31,6 +32,12 @@ describe('detect (live fixtures, 2026-12-21)', () => {
       expect(isFilled(unit)).toBe(true);
       expect(detect(unit)).toBe(expected);
     });
+
+    it(`${name} in another language → ${expected ?? 'kept'}`, () => {
+      const unit = document.createElement('div');
+      unit.innerHTML = inAnotherLanguage(fixture(name));
+      expect(detect(unit)).toBe(expected);
+    });
   }
 
   it('skips an emptied virtual unit', () => {
@@ -46,10 +53,11 @@ describe('sponsored signal', () => {
     for (const post of ['post-friend', 'post-group', 'post-friends-feed']) expect(untaggedTrackingLink(fixtureElement(post)), post).toBeNull();
   });
 
-  it('needs a post actions menu, so shelves are never judged as ads', () => {
-    const shelf = fixtureElement('pymk-shelf');
-    shelf.querySelector('[aria-label^="Actions for this post"]')?.remove();
-    expect(isSponsoredPost(shelf)).toBe(false);
+  it("needs an author's part, so shelves are never judged as ads", () => {
+    const ad = fixtureElement('ad-in-feed');
+    expect(isSponsoredPost(ad)).toBe(true);
+    ad.querySelector('[data-ad-rendering-role="profile_name"]')!.removeAttribute('data-ad-rendering-role');
+    expect(isSponsoredPost(ad)).toBe(false);
   });
 
   it("flips when a post's permalink loses its __tn__ (and back)", () => {
@@ -75,7 +83,7 @@ describe('reels shelf without a title', () => {
     unit.innerHTML = '<h3>Something</h3>' + '<a href="/reel/1"></a>'.repeat(3);
     expect(detect(unit)).toBe('reelsShelf');
     // On the chronological feeds a friend's post has an h3 author, like a shelf title.
-    unit.insertAdjacentHTML('afterbegin', `<div role="button" aria-label="Actions for this post by Person"></div>`);
+    unit.insertAdjacentHTML('afterbegin', '<div data-ad-rendering-role="profile_name"></div>');
     expect(detect(unit)).toBeNull();
   });
 });

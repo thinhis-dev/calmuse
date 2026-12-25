@@ -28,8 +28,9 @@ A Chrome extension that turns Facebook's feed into a calm page you read like a b
 The reading page applies to Home feeds. Other Facebook pages get the warm colors and a
 reduced top bar.
 
-Calmuse works with Facebook's English interface. It collects nothing and sends
-nothing: see the [privacy policy](docs/privacy-policy.md). It needs only the `storage`
+Calmuse works with Facebook in any language; it is checked in English and Vietnamese. Its own
+menu is in English, and its Log out button knows those two languages only (in others it shows
+you Facebook's account menu instead). It collects nothing and sends nothing: see the [privacy policy](docs/privacy-policy.md). It needs only the `storage`
 permission and access to `*.facebook.com`.
 
 Calmuse is not affiliated with Meta.

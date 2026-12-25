@@ -69,6 +69,15 @@ describe('hide rules on live fixtures', () => {
     expect(hidden($('input[aria-label="Search Facebook"]'))).toBe(false);
   });
 
+  it('hides the notifications with their badge when something is unread', () => {
+    // Facebook puts the count in the label, as seen on 2026-12-25.
+    const buttons = document.querySelectorAll('[aria-label="Notifications"]');
+    for (const button of buttons) button.setAttribute('aria-label', 'Notifications, 1 unread');
+    buttons[0]!.insertAdjacentHTML('beforeend', '<span id="badge">1</span>');
+    expect(hidden($('#badge'))).toBe(true);
+    expect(hidden($('[role="button"][aria-label="Messenger"]'))).toBe(false);
+  });
+
   it('hides all four section tabs but not Home', () => {
     for (const label of ['Reels', 'Marketplace', 'Groups', 'Gaming']) {
       expect(hidden($(`[role="banner"] a[aria-label="${label}"]`)), label).toBe(true);
@@ -140,8 +149,8 @@ describe('reading layout', () => {
     // No Comment button. The nesting is from a problem report of 2026-12-23.
     $('[data-focus="feed_story"]')!.insertAdjacentHTML('beforeend', `<div id="limited"><div>
       <div class="row"><div><div>
-        <div><div role="button" aria-label="${like} A's post"><i></i></div><div role="button" aria-label="React to A's post"><svg></svg></div></div>
-        <div><div role="button" aria-label="Share A's post, 483 shares"><i></i></div></div>
+        <div><div role="button" aria-label="${like} A's post"><i></i></div><div role="button" aria-haspopup="dialog" aria-label="React to A's post"><svg></svg></div></div>
+        <div><div role="button" aria-label="Share A's post, 483 shares"><i></i><div data-ad-rendering-role="share_button"></div></div></div>
         <div><span role="toolbar" aria-label="See who reacted to this"></span></div>
       </div></div></div>
       <div class="notice"><div></div><div><div><svg></svg></div><div><span dir="auto">A limited who can comment on this post.</span></div></div></div>
@@ -164,6 +173,53 @@ describe('reading layout', () => {
     applySettings({ ...DEFAULT_SETTINGS }, PAGE);
     expect(hidden($('[role="main"] [aria-label^="React with Like"]'))).toBe(false);
     expect(hidden($('[role="main"] [aria-label^="Comment on "]'))).toBe(false);
+  });
+});
+
+describe('in another language', () => {
+  /** The parts of the English page, found before every label on it is replaced. */
+  function translatedPage(settings: Settings, find: () => (Element | null)[]) {
+    setup(settings);
+    const parts = find();
+    for (const el of document.body.querySelectorAll('[aria-label]')) el.setAttribute('aria-label', 'Nhãn');
+    return parts;
+  }
+
+  for (const [rule, target] of Object.entries(TARGETS) as [HideRule, () => Element | null][]) {
+    it(`${rule} is hidden, and comes back when switched off`, () => {
+      const [el] = translatedPage(structuredClone(OFF) as Settings, () => [target()]);
+      expect(hidden(el!)).toBe(true);
+      applySettings({ ...OFF, hide: { ...DEFAULT_SETTINGS.hide, [rule]: false } }, PAGE);
+      expect(hidden(el!)).toBe(false);
+    });
+  }
+
+  it('the reading layout hides the same things and keeps the same buttons', () => {
+    const gone = ['[aria-label="Messenger"]', '[aria-label="Home"]', 'svg:has(> mask)', '[role="main"] [aria-label^="Comment on "] span[dir="auto"]', '[aria-label="See who reacted to this"]', '[aria-label^="Hide post by "]'];
+    const kept = ['[aria-label="Search Facebook"]', '[role="main"] [aria-label^="React with Like"]', '[role="main"] [aria-label^="Comment on "]', '[aria-label^="Actions for this post by "]'];
+    const parts = translatedPage({ ...DEFAULT_SETTINGS }, () => [...gone, ...kept].map($));
+    expect(parts.map(hidden)).toEqual([...gone.map(() => true), ...kept.map(() => false)]);
+  });
+});
+
+describe('the "New message" button', () => {
+  // The icon as Facebook drew it on 2026-12-25, in both English and Vietnamese.
+  const pencil = '<div role="button" class="pencil"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M17.99.93a1.75 1.75 0 0 0-2.48.005l-9.148 9.224"></path></svg></div>';
+
+  it('is hidden outside the page and its dialogs, and only when switched on', () => {
+    setup();
+    document.body.insertAdjacentHTML('beforeend', `<div id="corner">${pencil}</div><div role="dialog">${pencil}</div>`);
+    expect([hidden($('#corner .pencil')), hidden($('[role="dialog"] .pencil'))]).toEqual([true, false]);
+    applySettings({ ...OFF, hide: { ...DEFAULT_SETTINGS.hide, newMessageButton: false } }, PAGE);
+    expect(hidden($('#corner .pencil'))).toBe(false);
+  });
+});
+
+describe('the post box', () => {
+  it('is told apart from a comment box, which has a photo button too', () => {
+    setup();
+    $('[role="main"]')!.insertAdjacentHTML('beforeend', '<div id="comment"><form><span></span><input type="file"><div role="button">Photo</div></form></div>');
+    expect(hidden($('#comment form'))).toBe(false);
   });
 });
 

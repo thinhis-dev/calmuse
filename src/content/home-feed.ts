@@ -1,7 +1,7 @@
 import type { FeedFilter, Settings } from '../shared/settings.ts';
 import { chronologicalFilter, homeFeedPath, isUnfilteredHome } from '../shared/urls.ts';
 import { log } from './log.ts';
-import { HOME_TAB } from './selectors.ts';
+import { HOME_TAB, ORIGINAL_HREF } from './selectors.ts';
 
 /** sessionStorage keys: the redirect state lasts for the browser tab's session. */
 export const REDIRECT_OFF_KEY = 'calmuse:redirect-off';
@@ -10,7 +10,6 @@ export const REDIRECT_PENDING_KEY = 'calmuse:redirect-pending';
 export const FEED_LOAD_TIMEOUT_MS = 5000;
 /** Landing on plain Home again this soon after a redirect means Facebook sent us back. */
 export const BOUNCE_WINDOW_MS = 10_000;
-const ORIGINAL_HREF = 'data-cm-home-href';
 
 /** Where Home should go instead, or null to leave the URL alone. */
 export function redirectTarget(url: URL, settings: Settings): string | null {

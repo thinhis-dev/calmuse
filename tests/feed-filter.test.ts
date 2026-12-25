@@ -50,12 +50,12 @@ describe('FeedFilter', () => {
 
   it('hides an ad that was first judged before all of it had loaded', () => {
     const filter = new FeedFilter(settings());
-    const actions = unit('ad-in-feed').querySelector('[aria-label^="Actions for this post by "]')!;
-    const place = actions.parentElement!;
-    actions.remove();
+    // The heading alone makes a unit worth judging; the author's part marks it as a post.
+    const author = unit('ad-in-feed').querySelector('[data-ad-rendering-role="profile_name"]')!;
+    author.removeAttribute('data-ad-rendering-role');
     filter.scan();
     expect(unit('ad-in-feed').hasAttribute(ATTR_HIDDEN)).toBe(false);
-    place.append(actions);
+    author.setAttribute('data-ad-rendering-role', 'profile_name');
     filter.scan();
     expect(unit('ad-in-feed').getAttribute(ATTR_HIDDEN)).toBe('sponsored');
   });

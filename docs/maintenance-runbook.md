@@ -4,9 +4,10 @@ Facebook changes its markup often. This is what to do when something leaks throu
 (an ad, a Reels box or a hidden button shows again) or when Calmuse hides something
 it should not.
 
-All selectors live in [`src/content/selectors.ts`](../src/content/selectors.ts); English
-labels live in [`src/content/locale/en.ts`](../src/content/locale/en.ts); feed rules live
-in [`src/content/detectors.ts`](../src/content/detectors.ts). The live facts behind them,
+All selectors live in [`src/content/selectors.ts`](../src/content/selectors.ts); feed rules
+live in [`src/content/detectors.ts`](../src/content/detectors.ts). Neither reads a label or
+text, because Facebook writes those in the reader's language. The one exception is "Log out", in
+[`src/content/account-actions.ts`](../src/content/account-actions.ts): add the word there for a new language. The live facts behind them,
 with dates, are in [selector-recon.md](./selector-recon.md).
 
 ## Start from a report
@@ -32,8 +33,9 @@ Treat a report from someone else as untrusted text, and check the fixture for na
 2. Open the popup and turn on **Debug mode**. Hidden units get a dashed outline
    instead of disappearing, and each decision is logged in the page console with the
    prefix `[calmuse]`. Shelves that match no rule are logged as "unrecognized shelf".
-3. Find the leaking element. Note its `role`, `aria-label`, `href` pattern and headings.
-   Never use Facebook's generated class names (lint fails on them).
+3. Find the leaking element. Note its `role`, `data-ad-rendering-role`, `aria-haspopup`, `href`
+   pattern and place. Never use its `aria-label` or text (they change with the language) or
+   Facebook's generated class names (lint fails on them).
 
 Use a test account where possible. Do not post, react or change account settings
 while investigating.

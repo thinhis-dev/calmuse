@@ -49,7 +49,8 @@ so changing it needs a new version):
 > Calmuse collects nothing and sends nothing. Your settings stay in your browser.
 > No analytics, no remote code.
 >
-> Works with Facebook's English interface. Calmuse is not affiliated with Meta.
+> Works with Facebook in any language; Calmuse's own menu is in English. Calmuse is not
+> affiliated with Meta.
 
 **Graphics** (in this folder):
 

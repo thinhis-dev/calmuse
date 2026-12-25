@@ -1,10 +1,15 @@
 import type { LogoutResult } from '../shared/messages.ts';
 import { showAttribute } from './apply-settings.ts';
-import { en, type Locale } from './locale/en.ts';
-import { ACCOUNT_BUTTON, ACCOUNT_DIALOG, MENU_ITEM } from './selectors.ts';
+import { ACCOUNT_BUTTON, ACCOUNT_MENU_ITEM } from './selectors.ts';
 import { normalizeLabel } from '../shared/text.ts';
 
 const ACCOUNT_MENU_ATTR = showAttribute('accountMenu');
+
+/**
+ * The one thing Calmuse finds by its words, in each language it knows. Nothing else marks this
+ * item, and clicking a neighbour would leave someone logged in who believes they are not.
+ */
+const LOG_OUT = ['Log out', 'Đăng xuất'];
 
 export interface WaitOptions {
   timeoutMs: number;
@@ -25,13 +30,9 @@ export function waitFor<T>(find: () => T | null, { timeoutMs, intervalMs = 100 }
   });
 }
 
-export function findLogoutItem(doc: Document, locale: Locale = en): HTMLElement | null {
-  const dialog = doc.querySelector(ACCOUNT_DIALOG);
-  if (!dialog) return null;
-  for (const item of dialog.querySelectorAll<HTMLElement>(MENU_ITEM)) {
-    if (normalizeLabel(item.textContent) === locale.logOut) return item;
-  }
-  return null;
+export function findLogoutItem(doc: Document): HTMLElement | null {
+  const items = [...doc.querySelectorAll<HTMLElement>(ACCOUNT_MENU_ITEM)];
+  return items.find((item) => LOG_OUT.includes(normalizeLabel(item.textContent))) ?? null;
 }
 
 /**
